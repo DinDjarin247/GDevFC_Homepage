@@ -41,7 +41,8 @@ const { form: F, contact } = camp;
 
 /** 010-1234-5678 꼴로 — 하이픈 · 공백은 있어도 없어도 된다 */
 function normalizePhone(raw: string) {
-  const d = raw.replace(/\D/g, '');
+  let d = raw.replace(/\D/g, '');
+  if (d.startsWith('82')) d = `0${d.slice(2)}`; // +82 10 ...
   if (!/^01[016789]\d{7,8}$/.test(d)) return null;
   return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
 }
