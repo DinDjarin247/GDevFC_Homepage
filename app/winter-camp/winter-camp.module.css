@@ -1,31 +1,129 @@
-/* 겨울방학 게임개발 캠프 — 포스터와 같은 색 · 글꼴. 휴대폰(375px) 기준으로 짜고 넓은 화면에서 늘린다.
-   제목 · UI 는 픽셀 폰트 Galmuri11, 본문은 Pretendard. */
+/* 겨울방학 게임개발 캠프 — 화면 전체가 눈 내리는 밤의 광장.
+   포스터와 같은 색 · 글꼴: 남색 #0E1B3D, 흰색 #F7FBFF, 얼음 하늘색 #A9D6FF, 보조 #7C8FBF, 강조 빨강 #FF5D5D.
+   제목 · UI 는 픽셀 폰트 Galmuri11, 본문은 Pretendard. 휴대폰(375px) 먼저, 넓은 화면에서 두 칸으로 펼친다. */
 
-.camp {
+.page {
   --navy: #0e1b3d;
   --navy-2: #13244f;
   --snow: #f7fbff;
   --ice: #a9d6ff;
   --mute: #7c8fbf;
   --red: #ff5d5d;
+  --panel-bg: rgba(10, 19, 46, 0.8);
   --pixel: 'Galmuri11', 'Galmuri9', monospace;
   --body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --gutter: clamp(16px, 4vw, 56px);
 
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  position: relative;
+  min-height: 100svh;
   color: var(--snow);
+  background: #060c1e;
   font-family: var(--body);
   line-height: 1.6;
   word-break: keep-all;
   overflow-wrap: anywhere;
+  isolation: isolate;
 }
 
-.camp a {
+.page a {
   color: var(--ice);
+}
+
+/* ---------- 배경: 눈 내리는 밤의 광장 (화면에 꽉, 스크롤해도 제자리) ---------- */
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: #060c1e url('/winter-camp/bg-night.png') 50% 42% / cover no-repeat;
+  image-rendering: pixelated;
+}
+
+/* 글이 읽히도록 위는 맑게, 아래로 갈수록 밤하늘색으로 가라앉힌다 */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 30%, rgba(6, 12, 30, 0) 0%, rgba(6, 12, 30, 0.35) 70%, rgba(6, 12, 30, 0.6) 100%),
+    linear-gradient(180deg, rgba(6, 12, 30, 0.15) 0%, rgba(6, 12, 30, 0.1) 35%, rgba(6, 12, 30, 0.55) 70%, rgba(6, 12, 30, 0.72) 100%);
+}
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ---------- 위 막대 ---------- */
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px var(--gutter);
+  font-family: var(--pixel);
+  font-size: 13px;
+}
+
+.home {
+  color: var(--snow) !important;
+  text-decoration: none;
+  padding: 6px 10px;
+  background: rgba(6, 12, 30, 0.55);
+  border: 1px solid rgba(169, 214, 255, 0.35);
+}
+
+.topHost {
+  color: var(--ice);
+  text-shadow: 0 1px 0 #050b1f;
+}
+
+/* ---------- 본문 틀 ---------- */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 var(--gutter) 48px;
+}
+
+.main > :not(.hero) {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.panel {
+  padding: 18px 16px;
+  background: var(--panel-bg);
+  border: 1px solid rgba(169, 214, 255, 0.22);
+  border-radius: 2px;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  scroll-margin-top: 16px;
+}
+
+.sectionTitle {
+  margin: 0 0 14px;
+  font-family: var(--pixel);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ice);
+}
+
+.sectionTitle::before {
+  content: '■ ';
+  color: var(--red);
 }
 
 /* ---------- 게임 대화창 (이중 테두리) ---------- */
@@ -33,7 +131,7 @@
 .dialog {
   position: relative;
   padding: 16px 16px 14px;
-  background: var(--navy);
+  background: rgba(14, 27, 61, 0.92);
   border: 2px solid var(--snow);
   box-shadow:
     inset 0 0 0 3px var(--navy),
@@ -45,39 +143,59 @@
 
 .hero {
   position: relative;
-  padding: 22px 16px 24px;
-  background:
-    radial-gradient(1px 1px at 12% 18%, rgba(247, 251, 255, 0.9) 50%, transparent 51%),
-    radial-gradient(1px 1px at 78% 12%, rgba(247, 251, 255, 0.8) 50%, transparent 51%),
-    radial-gradient(2px 2px at 64% 34%, rgba(169, 214, 255, 0.7) 50%, transparent 51%),
-    radial-gradient(1px 1px at 28% 46%, rgba(247, 251, 255, 0.7) 50%, transparent 51%),
-    radial-gradient(2px 2px at 90% 58%, rgba(247, 251, 255, 0.6) 50%, transparent 51%),
-    radial-gradient(1px 1px at 6% 72%, rgba(169, 214, 255, 0.8) 50%, transparent 51%),
-    radial-gradient(1px 1px at 46% 86%, rgba(247, 251, 255, 0.7) 50%, transparent 51%),
-    linear-gradient(180deg, #091431 0%, var(--navy) 55%, var(--navy-2) 100%);
-  border: 1px solid rgba(169, 214, 255, 0.25);
-  border-radius: 2px;
-  text-align: center;
+  min-height: 100svh;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 76px var(--gutter) 64px;
+  display: flex;
+  align-items: flex-end;
 }
 
-.kicker {
-  margin: 0 0 14px;
+.heroInner {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.heroTag {
+  margin: 0 0 10px;
+  padding: 4px 10px;
   font-family: var(--pixel);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  color: var(--navy);
+  background: var(--ice);
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: clamp(30px, 8.6vw, 76px);
+  line-height: 1.2;
+  color: var(--snow);
+  text-shadow:
+    0 4px 0 #050b1f,
+    0 0 24px rgba(6, 12, 30, 0.8);
+}
+
+.heroGoal {
+  margin: 10px 0 18px;
+  font-size: clamp(15px, 2.2vw, 20px);
   color: var(--ice);
+  text-shadow: 0 2px 6px rgba(6, 12, 30, 0.9);
 }
 
 .heroDialog {
-  text-align: left;
-  margin: 0 auto 18px;
-  max-width: 440px;
+  width: 100%;
+  max-width: 560px;
 }
 
 .heroCopy {
   margin: 0 0 12px;
   font-family: var(--pixel);
-  font-size: 16px;
+  font-size: clamp(16px, 2.2vw, 21px);
   line-height: 1.5;
 }
 
@@ -86,17 +204,22 @@
   margin: 0;
   padding: 0;
   font-family: var(--pixel);
-  font-size: 13px;
+  font-size: clamp(13px, 1.7vw, 16px);
   display: grid;
   gap: 6px;
 }
 
 .heroPick {
-  color: var(--snow);
+  color: var(--snow) !important;
+  text-decoration: none;
+}
+
+.heroPick:hover {
+  color: var(--ice) !important;
 }
 
 .heroSkip {
-  padding-left: 20px;
+  padding-left: 24px;
   color: var(--mute);
 }
 
@@ -105,41 +228,52 @@
   text-decoration-thickness: 2px;
 }
 
-.heroTitle {
-  margin: 0;
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 18px;
+  width: 100%;
+}
+
+.heroDue {
   font-family: var(--pixel);
-  font-size: clamp(22px, 7vw, 34px);
-  line-height: 1.3;
+  font-size: 13px;
   color: var(--snow);
-  text-shadow: 3px 3px 0 #050b1f;
+  text-shadow: 0 1px 4px #050b1f;
 }
 
-.heroGoal {
-  margin: 8px 0 0;
-  color: var(--ice);
-  font-size: 15px;
+.scrollHint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  font-size: 14px;
+  color: var(--ice) !important;
+  text-decoration: none;
+  animation: hint 1.6s ease-in-out infinite;
 }
 
-.heroTag {
-  display: inline-block;
-  margin: 14px 0 18px;
-  padding: 3px 10px;
-  font-family: var(--pixel);
-  font-size: 12px;
-  color: var(--navy);
-  background: var(--ice);
+@keyframes hint {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, 5px);
+  }
 }
 
 .cta,
 .submit {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-height: 52px;
-  padding: 12px 18px;
+  min-height: 54px;
+  padding: 12px 28px;
   font-family: var(--pixel);
-  font-size: 16px;
+  font-size: 17px;
   color: var(--snow) !important;
   text-decoration: none;
   background: var(--red);
@@ -150,8 +284,11 @@
 }
 
 .cta {
-  max-width: 320px;
-  margin: 0 auto;
+  flex: 1 1 100%;
+}
+
+.submit {
+  width: 100%;
 }
 
 .cta:active,
@@ -165,34 +302,6 @@
   cursor: progress;
 }
 
-/* ---------- 구역 ---------- */
-
-.section {
-  padding: 18px 14px;
-  background: rgba(14, 27, 61, 0.86);
-  border: 1px solid rgba(124, 143, 191, 0.35);
-  border-radius: 2px;
-  scroll-margin-top: 12px;
-}
-
-.sectionTitle {
-  margin: 0 0 12px;
-  font-family: var(--pixel);
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--ice);
-}
-
-.sectionTitle::before {
-  content: '■ ';
-  color: var(--red);
-}
-
-.introLine {
-  margin: 0 0 6px;
-  font-size: 15px;
-}
-
 /* ---------- 일정 ---------- */
 
 .schedule {
@@ -204,6 +313,7 @@
 }
 
 .stage {
+  position: relative;
   display: grid;
   grid-template-columns: 34px 1fr;
   grid-template-areas:
@@ -212,7 +322,7 @@
   column-gap: 10px;
   padding: 10px 12px;
   border: 1px solid rgba(124, 143, 191, 0.35);
-  background: rgba(7, 15, 36, 0.5);
+  background: rgba(7, 15, 36, 0.55);
 }
 
 .stageNo {
@@ -230,7 +340,7 @@
 
 .stageTitle {
   font-family: var(--pixel);
-  font-size: 14px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -252,7 +362,9 @@
 .stageNow {
   border: 2px solid var(--snow);
   background: var(--navy-2);
-  box-shadow: inset 0 0 0 2px var(--navy), inset 0 0 0 3px var(--red);
+  box-shadow:
+    inset 0 0 0 2px var(--navy),
+    inset 0 0 0 3px var(--red);
 }
 
 .stageNow .stageNo {
@@ -270,7 +382,24 @@
   background: var(--red);
 }
 
-/* ---------- 참여 방법 ---------- */
+/* ---------- 소개 · 참여 방법 ---------- */
+
+.columns {
+  display: grid;
+  gap: 16px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.introLine {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
 
 .paths {
   display: grid;
@@ -284,7 +413,7 @@
   padding: 14px;
   color: var(--snow) !important;
   text-decoration: none;
-  background: var(--navy);
+  background: rgba(14, 27, 61, 0.9);
   border: 2px solid var(--mute);
   border-radius: 2px;
 }
@@ -301,8 +430,7 @@
 
 .pathLabel {
   font-family: var(--pixel);
-  font-size: 17px;
-  color: var(--snow);
+  font-size: 18px;
 }
 
 .pathRole {
@@ -313,10 +441,13 @@
 
 .pathBody {
   font-size: 14px;
-  color: var(--snow);
 }
 
 /* ---------- 폼 ---------- */
+
+.applyPanel {
+  min-width: 0;
+}
 
 .form {
   display: flex;
@@ -327,7 +458,7 @@
 
 .anchor {
   position: absolute;
-  top: -12px;
+  top: -60px;
 }
 
 .choiceBox {
@@ -337,7 +468,7 @@
 .choiceQ {
   margin: 0 0 10px;
   font-family: var(--pixel);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .choiceList {
@@ -350,11 +481,11 @@
   align-items: flex-start;
   gap: 8px;
   width: 100%;
-  min-height: 52px;
-  padding: 10px 10px;
+  min-height: 54px;
+  padding: 10px;
   text-align: left;
   font-family: var(--pixel);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--snow);
   background: transparent;
   border: 1px solid transparent;
@@ -441,6 +572,7 @@
   flex-direction: column;
   gap: 5px;
   position: relative;
+  min-width: 0;
 }
 
 .label {
@@ -520,7 +652,7 @@
 .formError {
   padding: 10px 12px;
   border: 1px solid var(--red);
-  background: rgba(255, 93, 93, 0.1);
+  background: rgba(255, 93, 93, 0.12);
   font-size: 14px;
 }
 
@@ -538,12 +670,12 @@
   min-height: 46px;
   padding: 6px 10px;
   border: 1px solid rgba(124, 143, 191, 0.5);
-  background: rgba(7, 15, 36, 0.5);
+  background: rgba(7, 15, 36, 0.55);
 }
 
 .roleOn {
   border-color: var(--ice);
-  background: rgba(169, 214, 255, 0.12);
+  background: rgba(169, 214, 255, 0.14);
 }
 
 .check {
@@ -621,7 +753,7 @@
 .doneTitle {
   margin: 0 0 10px;
   font-family: var(--pixel);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.6;
 }
 
@@ -649,7 +781,7 @@
 
 .faqItem {
   border: 1px solid rgba(124, 143, 191, 0.4);
-  background: rgba(7, 15, 36, 0.5);
+  background: rgba(7, 15, 36, 0.55);
 }
 
 .faqQ {
@@ -686,8 +818,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
-  font-size: 16px;
+  gap: 10px;
+  font-size: 17px;
 }
 
 .contactList li {
@@ -698,36 +830,32 @@
 }
 
 .contactLabel {
-  min-width: 82px;
+  min-width: 86px;
   font-family: var(--pixel);
   font-size: 12px;
   color: var(--mute);
 }
 
 .host {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-family: var(--pixel);
   font-size: 12px;
   color: var(--mute);
 }
 
-/* ---------- 넓은 화면 ---------- */
+/* ---------- 넓은 화면: 히어로는 왼쪽 아래, 본문은 두 칸 ---------- */
 
-@media (min-width: 640px) {
-  .camp {
-    gap: 18px;
+@media (min-width: 720px) {
+  .main {
+    gap: 22px;
   }
 
-  .hero {
-    padding: 34px 28px 32px;
+  .panel {
+    padding: 24px 24px;
   }
 
-  .heroCopy {
-    font-size: 19px;
-  }
-
-  .section {
-    padding: 22px 22px;
+  .cta {
+    flex: 0 0 auto;
   }
 
   .paths {
@@ -738,15 +866,90 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .stage {
-    grid-template-columns: 40px 1fr auto;
-    grid-template-areas: 'no body date';
+  /* 기본 정보 네 칸은 두 줄 두 칸으로 */
+  .groupGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .groupGrid > .legend {
+    grid-column: 1 / -1;
+  }
+
+  /* 일정 — 여섯 단계를 가로로 */
+  .schedule {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero {
     align-items: center;
+    padding-top: 96px;
+  }
+
+  .heroInner {
+    padding-bottom: 6vh;
+  }
+
+  .schedule {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stage {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'no'
+      'body'
+      'date';
+    row-gap: 4px;
+    padding: 14px 14px 12px;
+  }
+
+  .stageNo {
+    font-size: 20px;
+  }
+
+  /* 왼쪽: 소개 · 참여 방법 (따라 내려온다) / 오른쪽: 넓은 신청 폼 */
+  .columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 22px;
+  }
+
+  .side {
+    position: sticky;
+    top: 22px;
+  }
+
+  .paths {
+    grid-template-columns: 1fr;
+  }
+
+  .faqPanel {
+    grid-column: 1 / 2;
+  }
+
+  .contactPanel {
+    grid-column: 2 / 3;
+  }
+
+  .faq {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1500px) {
+  .columns {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .faqQ::before {
+  .faqQ::before,
+  .scrollHint {
     transition: none;
+    animation: none;
   }
 }

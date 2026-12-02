@@ -377,6 +377,28 @@ for (const [season, sc] of Object.entries(scenes)) {
       over(pv, graded.flame_4, bp.x - s.ax + sc.brazierP.fire[0] - 15, bp.y - s.ay + sc.brazierP.fire[1] - 42);
     }
     P.save(pv, path.join(PREVIEW, `plaza-${season}-${name}.png`));
+    // 겨울캠프 페이지(/winter-camp) 배경 — 사람 없이 소품 · 전구만 켠 눈 내리는 밤의 광장
+    if (season === 'christmas' && name === 'night') {
+      const still = new P.Buf(W, H);
+      over(still, sk.buf);
+      over(still, clouds, 180, 0);
+      over(still, back);
+      over(still, graded.fall_0, sc.far.fall.x - 2, sc.far.fall.y0);
+      over(still, graded.flag_0, sc.town.flag[0], sc.town.flag[1] - 2);
+      drawBulbs(still, sc.bulbs.back, 0, 0, true);
+      over(still, frontG);
+      drawBulbs(still, sc.bulbs.front, 0, 0, true);
+      for (const p of [...sc.placed].sort((a, b) => a.y - b.y)) {
+        const n = p.frames ? `${p.sprite}_0` : p.sprite;
+        over(still, graded[n], p.x - sprites[n].ax, p.y - sprites[n].ay);
+        const bl = sc.bulbs.sprites[p.sprite];
+        if (bl) drawBulbs(still, bl, p.x - sprites[n].ax, p.y - sprites[n].ay, true);
+      }
+      const bp = sc.placed.find((p) => p.id === 'brazier'), bs = sprites.brazier;
+      over(still, graded.flame_4, bp.x - bs.ax + sc.brazierP.fire[0] - 15, bp.y - bs.ay + sc.brazierP.fire[1] - 42);
+      fs.mkdirSync(path.join(ROOT, 'public', 'winter-camp'), { recursive: true });
+      P.save(still, path.join(ROOT, 'public', 'winter-camp', 'bg-night.png'));
+    }
     log(`${season} ${name} baked`);
   }
   seasonInfo[season] = {

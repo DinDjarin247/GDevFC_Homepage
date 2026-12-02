@@ -320,7 +320,7 @@ export default function CampForm() {
 
       {type && (
         <>
-          <fieldset className={styles.group}>
+          <fieldset className={`${styles.group} ${styles.groupGrid}`}>
             <legend className={styles.legend}>기본 정보</legend>
             <Field k="name" error={errors.name} label="이름" req>
               {input('name', { placeholder: '홍길동', autoComplete: 'name' })}
