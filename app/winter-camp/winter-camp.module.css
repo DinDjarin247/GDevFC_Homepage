@@ -270,6 +270,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 54px;
   padding: 12px 28px;
   font-family: var(--pixel);
@@ -886,6 +887,16 @@
   .hero {
     align-items: center;
     padding-top: 96px;
+  }
+
+  /* 큰 제목 뒤의 시계탑이 글자와 겹쳐 읽기 어렵지 않게, 왼쪽만 살짝 가라앉힌다 */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(6, 12, 30, 0.7) 0%, rgba(6, 12, 30, 0.45) 34%, rgba(6, 12, 30, 0) 62%);
+    pointer-events: none;
   }
 
   .heroInner {
