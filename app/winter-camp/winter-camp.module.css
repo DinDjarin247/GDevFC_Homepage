@@ -1,0 +1,752 @@
+/* 겨울방학 게임개발 캠프 — 포스터와 같은 색 · 글꼴. 휴대폰(375px) 기준으로 짜고 넓은 화면에서 늘린다.
+   제목 · UI 는 픽셀 폰트 Galmuri11, 본문은 Pretendard. */
+
+.camp {
+  --navy: #0e1b3d;
+  --navy-2: #13244f;
+  --snow: #f7fbff;
+  --ice: #a9d6ff;
+  --mute: #7c8fbf;
+  --red: #ff5d5d;
+  --pixel: 'Galmuri11', 'Galmuri9', monospace;
+  --body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--snow);
+  font-family: var(--body);
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.camp a {
+  color: var(--ice);
+}
+
+/* ---------- 게임 대화창 (이중 테두리) ---------- */
+
+.dialog {
+  position: relative;
+  padding: 16px 16px 14px;
+  background: var(--navy);
+  border: 2px solid var(--snow);
+  box-shadow:
+    inset 0 0 0 3px var(--navy),
+    inset 0 0 0 5px var(--mute);
+  border-radius: 2px;
+}
+
+/* ---------- 히어로 ---------- */
+
+.hero {
+  position: relative;
+  padding: 22px 16px 24px;
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgba(247, 251, 255, 0.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 12%, rgba(247, 251, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(2px 2px at 64% 34%, rgba(169, 214, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 46%, rgba(247, 251, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(2px 2px at 90% 58%, rgba(247, 251, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 72%, rgba(169, 214, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 46% 86%, rgba(247, 251, 255, 0.7) 50%, transparent 51%),
+    linear-gradient(180deg, #091431 0%, var(--navy) 55%, var(--navy-2) 100%);
+  border: 1px solid rgba(169, 214, 255, 0.25);
+  border-radius: 2px;
+  text-align: center;
+}
+
+.kicker {
+  margin: 0 0 14px;
+  font-family: var(--pixel);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ice);
+}
+
+.heroDialog {
+  text-align: left;
+  margin: 0 auto 18px;
+  max-width: 440px;
+}
+
+.heroCopy {
+  margin: 0 0 12px;
+  font-family: var(--pixel);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.heroChoices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--pixel);
+  font-size: 13px;
+  display: grid;
+  gap: 6px;
+}
+
+.heroPick {
+  color: var(--snow);
+}
+
+.heroSkip {
+  padding-left: 20px;
+  color: var(--mute);
+}
+
+.heroSkip s {
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: clamp(22px, 7vw, 34px);
+  line-height: 1.3;
+  color: var(--snow);
+  text-shadow: 3px 3px 0 #050b1f;
+}
+
+.heroGoal {
+  margin: 8px 0 0;
+  color: var(--ice);
+  font-size: 15px;
+}
+
+.heroTag {
+  display: inline-block;
+  margin: 14px 0 18px;
+  padding: 3px 10px;
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--navy);
+  background: var(--ice);
+}
+
+.cta,
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  font-family: var(--pixel);
+  font-size: 16px;
+  color: var(--snow) !important;
+  text-decoration: none;
+  background: var(--red);
+  border: 2px solid var(--snow);
+  box-shadow: 0 4px 0 #8f2b33;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.cta {
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.cta:active,
+.submit:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8f2b33;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- 구역 ---------- */
+
+.section {
+  padding: 18px 14px;
+  background: rgba(14, 27, 61, 0.86);
+  border: 1px solid rgba(124, 143, 191, 0.35);
+  border-radius: 2px;
+  scroll-margin-top: 12px;
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  font-family: var(--pixel);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ice);
+}
+
+.sectionTitle::before {
+  content: '■ ';
+  color: var(--red);
+}
+
+.introLine {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+/* ---------- 일정 ---------- */
+
+.schedule {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-areas:
+    'no body'
+    'no date';
+  column-gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(124, 143, 191, 0.35);
+  background: rgba(7, 15, 36, 0.5);
+}
+
+.stageNo {
+  grid-area: no;
+  font-family: var(--pixel);
+  font-size: 15px;
+  color: var(--mute);
+}
+
+.stageBody {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+}
+
+.stageTitle {
+  font-family: var(--pixel);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stageNote {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.stageDate {
+  grid-area: date;
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--ice);
+}
+
+.stageNow {
+  border: 2px solid var(--snow);
+  background: var(--navy-2);
+  box-shadow: inset 0 0 0 2px var(--navy), inset 0 0 0 3px var(--red);
+}
+
+.stageNow .stageNo {
+  color: var(--red);
+}
+
+.stagePast {
+  opacity: 0.55;
+}
+
+.nowTag {
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--snow);
+  background: var(--red);
+}
+
+/* ---------- 참여 방법 ---------- */
+
+.paths {
+  display: grid;
+  gap: 10px;
+}
+
+.pathCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  color: var(--snow) !important;
+  text-decoration: none;
+  background: var(--navy);
+  border: 2px solid var(--mute);
+  border-radius: 2px;
+}
+
+.pathCard:hover,
+.pathCard:focus-visible {
+  border-color: var(--snow);
+}
+
+.pathLead {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.pathLabel {
+  font-family: var(--pixel);
+  font-size: 17px;
+  color: var(--snow);
+}
+
+.pathRole {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--red);
+}
+
+.pathBody {
+  font-size: 14px;
+  color: var(--snow);
+}
+
+/* ---------- 폼 ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+
+.anchor {
+  position: absolute;
+  top: -12px;
+}
+
+.choiceBox {
+  padding-bottom: 12px;
+}
+
+.choiceQ {
+  margin: 0 0 10px;
+  font-family: var(--pixel);
+  font-size: 15px;
+}
+
+.choiceList {
+  display: grid;
+  gap: 6px;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 10px;
+  text-align: left;
+  font-family: var(--pixel);
+  font-size: 15px;
+  color: var(--snow);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.choice .choiceCaret {
+  visibility: hidden;
+}
+
+.choice:hover:not(:disabled),
+.choice:focus-visible {
+  border-color: rgba(169, 214, 255, 0.5);
+}
+
+.choice:hover:not(:disabled) .choiceCaret,
+.choiceOn .choiceCaret {
+  visibility: visible;
+}
+
+.choiceOn {
+  background: rgba(169, 214, 255, 0.12);
+  border-color: var(--ice);
+}
+
+.choice:disabled {
+  color: var(--mute);
+  cursor: not-allowed;
+}
+
+.choice:disabled .choiceText {
+  text-decoration: line-through;
+  text-decoration-color: var(--red);
+}
+
+.choiceCaret {
+  color: var(--red);
+  margin-right: 6px;
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choiceSub {
+  font-size: 12px;
+  color: var(--ice);
+}
+
+.notice {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ice);
+}
+
+.group {
+  margin: 0;
+  padding: 14px 12px;
+  border: 1px solid rgba(124, 143, 191, 0.4);
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0 6px;
+  font-family: var(--pixel);
+  font-size: 13px;
+  color: var(--ice);
+}
+
+.groupNote {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+}
+
+.label {
+  font-family: var(--pixel);
+  font-size: 14px;
+}
+
+.req {
+  font-style: normal;
+  color: var(--red);
+}
+
+.opt {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  /* 16px 아래면 iOS 가 칸을 누를 때 화면을 확대해 버린다 */
+  font-size: 16px;
+  font-family: var(--body);
+  color: var(--navy);
+  background: var(--snow);
+  border: 2px solid var(--mute);
+  border-radius: 2px;
+}
+
+.textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--ice);
+  box-shadow: 0 0 0 3px rgba(169, 214, 255, 0.35);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #8d98b4;
+}
+
+[data-invalid='true'] .input,
+[data-invalid='true'] .textarea {
+  border-color: var(--red);
+}
+
+.counter {
+  align-self: flex-end;
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.counterOver {
+  color: var(--red);
+}
+
+.fieldError,
+.formError {
+  margin: 0;
+  font-size: 13px;
+  color: var(--red);
+}
+
+.formError {
+  padding: 10px 12px;
+  border: 1px solid var(--red);
+  background: rgba(255, 93, 93, 0.1);
+  font-size: 14px;
+}
+
+.roleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.roleItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 1px solid rgba(124, 143, 191, 0.5);
+  background: rgba(7, 15, 36, 0.5);
+}
+
+.roleOn {
+  border-color: var(--ice);
+  background: rgba(169, 214, 255, 0.12);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--red);
+  flex: 0 0 auto;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--pixel);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.stepper button {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--navy);
+  background: var(--ice);
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.consentBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(7, 15, 36, 0.6);
+  border: 1px solid rgba(124, 143, 191, 0.4);
+}
+
+.consentBox[data-invalid='true'] {
+  border-color: var(--red);
+}
+
+.consentText {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* 스팸 함정 — 화면 밖으로 */
+.gotcha {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.formContact {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mute);
+  text-align: center;
+}
+
+.closedTitle,
+.doneTitle {
+  margin: 0 0 10px;
+  font-family: var(--pixel);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.doneTitle span {
+  color: var(--red);
+}
+
+.ghostButton {
+  margin-top: 12px;
+  padding: 10px 14px;
+  font-family: var(--pixel);
+  font-size: 13px;
+  color: var(--ice);
+  background: transparent;
+  border: 1px solid var(--ice);
+  cursor: pointer;
+}
+
+/* ---------- FAQ · 문의 ---------- */
+
+.faq {
+  display: grid;
+  gap: 6px;
+}
+
+.faqItem {
+  border: 1px solid rgba(124, 143, 191, 0.4);
+  background: rgba(7, 15, 36, 0.5);
+}
+
+.faqQ {
+  padding: 12px;
+  font-family: var(--pixel);
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faqQ::-webkit-details-marker {
+  display: none;
+}
+
+.faqQ::before {
+  content: '▶ ';
+  color: var(--red);
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.faqItem[open] .faqQ::before {
+  transform: rotate(90deg);
+}
+
+.faqA {
+  margin: 0;
+  padding: 0 12px 12px;
+  font-size: 14px;
+}
+
+.contactList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.contactList li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.contactLabel {
+  min-width: 82px;
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.host {
+  margin: 14px 0 0;
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+/* ---------- 넓은 화면 ---------- */
+
+@media (min-width: 640px) {
+  .camp {
+    gap: 18px;
+  }
+
+  .hero {
+    padding: 34px 28px 32px;
+  }
+
+  .heroCopy {
+    font-size: 19px;
+  }
+
+  .section {
+    padding: 22px 22px;
+  }
+
+  .paths {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .roleGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stage {
+    grid-template-columns: 40px 1fr auto;
+    grid-template-areas: 'no body date';
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faqQ::before {
+    transition: none;
+  }
+}

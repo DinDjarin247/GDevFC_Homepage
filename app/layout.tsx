@@ -28,7 +28,7 @@ export default function RootLayout({
         />
         {/* 한글 픽셀 폰트 — Press Start 2P 에 없는 한글 글리프를 담당 */}
         <link
-          href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css"
+          href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css"
           rel="stylesheet"
         />
       </head>
