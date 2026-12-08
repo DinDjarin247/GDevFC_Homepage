@@ -40,6 +40,14 @@ export const metadata: Metadata = {
  * 휴대폰에서는 한 줄로 쌓는다 (포스터 QR 로 들어오는 사람이 대부분이라 휴대폰이 먼저다).
  * 문구 · 일정 · 마감 · 연락처는 모두 data/winter-camp.json 에 있다.
  */
+/** 마감 시각을 한국 날짜 "12.25" 꼴로 — 히어로의 마감 표시가 deadlines 와 어긋나지 않게 */
+function dueLabel(iso: string) {
+  const d = new Date(iso);
+  const part = (type: 'month' | 'day') =>
+    new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', [type]: '2-digit' }).format(d);
+  return `${part('month')}.${part('day')}`;
+}
+
 export default function WinterCampPage() {
   const { hero, contact } = camp;
   return (
@@ -87,7 +95,9 @@ export default function WinterCampPage() {
                 <span aria-hidden="true">▶ </span>
                 {hero.cta}
               </a>
-              <span className={styles.heroDue}>기획 ~12.15 · 팀원 ~12.27</span>
+              <span className={styles.heroDue}>
+                기획 ~{dueLabel(camp.deadlines.plan)} · 팀원 ~{dueLabel(camp.deadlines.member)}
+              </span>
             </div>
           </div>
           <a href="#schedule" className={styles.scrollHint} aria-label="일정 보기">

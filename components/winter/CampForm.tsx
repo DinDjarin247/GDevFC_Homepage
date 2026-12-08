@@ -92,7 +92,15 @@ export default function CampForm() {
 
   // 마감 여부는 마운트 뒤에 정한다 (정적 HTML 은 빌드 시각을 모른다)
   useEffect(() => {
-    setNow(campNow());
+    const at = campNow();
+    setNow(at);
+    // 포스터 QR 프리셋 (?src=marketer 등, data/winter-camp.json 의 form.presets) — 고른 채로 보여 줄 뿐,
+    // 신청자가 유형 · 역할을 바꿀 수 있다. 그 유형이 이미 마감이면 아무것도 고르지 않는다.
+    const preset = (F.presets as Record<string, { type: CampType; memberRoles?: string[] }>)[sourceParam()];
+    if (preset && (preset.type === 'plan' ? planOpen(at) : memberOpen(at))) {
+      setType(preset.type);
+      if (preset.memberRoles) setValues((s) => ({ ...s, memberRoles: preset.memberRoles! }));
+    }
     // 참여 방법 카드(#apply-plan · #apply-member)를 누르면 그 유형을 골라 둔다
     const fromHash = () => {
       const h = window.location.hash;
@@ -177,7 +185,8 @@ export default function CampForm() {
       p.append('엔진 · 툴', v.tools.trim() || '-');
       p.append('기획서 링크', v.docLink.trim() || '-');
     } else {
-      p.append('희망 역할', v.memberRoles.join(', '));
+      // 누른 순서가 아니라 보기 순서대로 (프리셋으로 먼저 골라진 역할이 앞에 오지 않게)
+      p.append('희망 역할', F.memberRoles.filter((r) => v.memberRoles.includes(r)).join(', '));
       p.append('경험 · 사용 툴', v.experience.trim());
       p.append('포트폴리오', v.portfolio.trim() || '-');
       p.append('참여 가능 시간', v.hours || '-');

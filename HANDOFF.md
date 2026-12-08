@@ -9,9 +9,21 @@
 ## 0. 지금 상태 한 줄 요약
 
 **2026-12-02 추가: 겨울캠프 신청 페이지 `/winter-camp`.** 소개 + 신청 폼(기획 제출 / 팀원 참여). 포스터 QR 주소는
-`https://g-dev-fc-homepage.vercel.app/winter-camp/?src=poster`. 문구 · 일정 · 마감(12.15 / 12.27 23:59 KST) · 연락처는
+`https://g-dev-fc-homepage.vercel.app/winter-camp/?src=poster`. 문구 · 일정 · 마감 · 연락처는
 `data/winter-camp.json` 한 곳에. 신청은 지원하기와 같은 Formspree 폼으로 가고 메일 제목 `[윈터캠프] {유형} {이름}` 으로 구분한다
 (무료 플랜 월 제출 한도를 세 기능이 같이 쓴다). 주소 뒤 `?now=2026-12-20` 으로 마감 화면을 미리 볼 수 있다.
+
+**마감 (2026-12-08 변경)** — `data/winter-camp.json` 의 `deadlines` 가 기준이고, 폼이 이 시각으로 닫힌다.
+- 기획 제출: 2026-12-15 23:59 KST
+- 팀원 참여: **2026-12-25 23:59 KST** (12-27 에서 당김). 희망 역할(기획 · 프로그래밍 · 아트 · 사운드 · QA · 마케팅 · 기타) 모두 같은 마감
+- 12.28 은 "겨울 개발" 시작일이라 그대로. 날짜를 또 바꿀 때는 같은 파일의 `schedule`(03 팀원 모집의 `date` · `end`) 과
+  `paths`(`due`) 도 함께 고친다. 히어로의 "기획 ~12.15 · 팀원 ~12.25" 는 `deadlines` 에서 자동으로 만든다.
+
+**마케터 QR `?src=marketer`** — `/winter-camp/?src=marketer` 로 들어오면 신청 유형 "팀원 참여" + 희망 역할 "마케팅" 이
+골라진 채로 폼이 열린다 (신청자가 바꿀 수 있다). 팀원 참여가 마감된 뒤에는 아무것도 고르지 않는다.
+프리셋은 `data/winter-camp.json` 의 `form.presets` 에 `src` 값별로 있다 — 다른 포스터용 프리셋도 여기 한 줄로 더한다.
+`src` 값은 지금처럼 메일의 "유입 경로" 칸에 그대로 들어간다.
+
 배경은 크리스마스 밤 광장 그림 `public/winter-camp/bg-night.png` (`npm run art` 가 굽는다).
 링크 미리보기 이미지는 `public/winter-camp/og.png` (1200x630, 건영이 준 포스터 이미지). 디스코드 링크는 아직 없어 숨김 —
 `data/winter-camp.json` 의 `contact.discord` 에 넣으면 신청 완료 화면에 나온다.
