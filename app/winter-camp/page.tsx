@@ -96,7 +96,10 @@ export default function WinterCampPage() {
                 {hero.cta}
               </a>
               <span className={styles.heroDue}>
-                기획 ~{dueLabel(camp.deadlines.plan)} · 팀원 ~{dueLabel(camp.deadlines.member)}
+                기획 ~{dueLabel(camp.deadlines.plan)} ·{' '}
+                {camp.deadlines.member === camp.deadlines.marketing
+                  ? `팀원·마케팅 ~${dueLabel(camp.deadlines.member)}`
+                  : `팀원 ~${dueLabel(camp.deadlines.member)} · 마케팅 ~${dueLabel(camp.deadlines.marketing)}`}
               </span>
             </div>
           </div>

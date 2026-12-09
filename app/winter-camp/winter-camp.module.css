@@ -477,6 +477,12 @@
   gap: 6px;
 }
 
+/* 게임 개발을 고르면 이어지는 두 번째 질문 */
+.choiceQSub {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
 .choice {
   display: flex;
   align-items: flex-start;

@@ -19,9 +19,11 @@ export function campNow(search?: string): Date {
 /** 신청 마감 — data/winter-camp.json 의 deadlines 한 곳에서만 바꾼다 */
 export const PLAN_DEADLINE = new Date(camp.deadlines.plan);
 export const MEMBER_DEADLINE = new Date(camp.deadlines.member);
+export const MARKETING_DEADLINE = new Date(camp.deadlines.marketing);
 
 export const planOpen = (now: Date) => now.getTime() <= PLAN_DEADLINE.getTime();
 export const memberOpen = (now: Date) => now.getTime() <= MEMBER_DEADLINE.getTime();
+export const marketingOpen = (now: Date) => now.getTime() <= MARKETING_DEADLINE.getTime();
 
 /** 일정표에서 지금 진행 중인 단계 — 아직 끝나지 않은 첫 단계 (모두 끝났으면 -1) */
 export function activeStage(now: Date): number {

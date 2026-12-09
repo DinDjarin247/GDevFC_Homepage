@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import camp from '@/data/winter-camp.json';
 import join from '@/data/join.json';
-import { campNow, memberOpen, planOpen } from '@/lib/campTime';
+import { campNow, marketingOpen, memberOpen, planOpen } from '@/lib/campTime';
 import styles from '@/app/winter-camp/winter-camp.module.css';
 
-type CampType = 'plan' | 'member';
+type CampType = 'plan' | 'member' | 'marketing';
+/** 첫 단계 — 게임 개발(기획 제출 · 팀원 참여) 이냐 마케팅이냐 */
+type Track = 'dev' | 'marketing';
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
 const EMPTY = {
@@ -30,6 +32,12 @@ const EMPTY = {
   experience: '',
   portfolio: '',
   hours: '',
+  // 마케팅
+  mkFields: [] as string[],
+  mkExperience: '',
+  mkChannels: '',
+  mkScope: '',
+  mkGames: '',
   // 스팸 방지 (사람은 보지 못하는 칸)
   gotcha: '',
 };
@@ -76,13 +84,14 @@ function Field({ k, label, req, hint, error, children }: { k: string; label: str
 }
 
 /**
- * 겨울캠프 신청 폼 — 기획 제출(팀장) / 팀원 참여 두 갈래.
+ * 겨울캠프 신청 폼 — 먼저 게임 개발 / 마케팅을 고르고, 개발이면 기획 제출(팀장) / 팀원 참여를 한 번 더 고른다.
  * 정적 사이트라 서버가 없으므로 지원하기 · 주간줴줴 제출과 같은 Formspree 폼으로 보내고,
  * 메일 제목 `[윈터캠프] {유형} {이름}` 으로 구분한다. email 칸이 곧 답장 주소가 된다.
  * 마감은 방문자 브라우저 시각으로 판단한다 (lib/campTime.ts).
  */
 export default function CampForm() {
   const [now, setNow] = useState<Date | null>(null);
+  const [track, setTrack] = useState<Track | null>(null);
   const [type, setType] = useState<CampType | null>(null);
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -97,15 +106,22 @@ export default function CampForm() {
     // 포스터 QR 프리셋 (?src=marketer 등, data/winter-camp.json 의 form.presets) — 고른 채로 보여 줄 뿐,
     // 신청자가 유형 · 역할을 바꿀 수 있다. 그 유형이 이미 마감이면 아무것도 고르지 않는다.
     const preset = (F.presets as Record<string, { type: CampType; memberRoles?: string[] }>)[sourceParam()];
-    if (preset && (preset.type === 'plan' ? planOpen(at) : memberOpen(at))) {
+    const open = { plan: planOpen, member: memberOpen, marketing: marketingOpen };
+    if (preset && open[preset.type](at)) {
+      setTrack(preset.type === 'marketing' ? 'marketing' : 'dev');
       setType(preset.type);
       if (preset.memberRoles) setValues((s) => ({ ...s, memberRoles: preset.memberRoles! }));
     }
     // 참여 방법 카드(#apply-plan · #apply-member)를 누르면 그 유형을 골라 둔다
     const fromHash = () => {
       const h = window.location.hash;
+      if (h === '#apply-plan' || h === '#apply-member') setTrack('dev');
       if (h === '#apply-plan') setType('plan');
       if (h === '#apply-member') setType('member');
+      if (h === '#apply-marketing') {
+        setTrack('marketing');
+        setType('marketing');
+      }
     };
     fromHash();
     window.addEventListener('hashchange', fromHash);
@@ -114,10 +130,17 @@ export default function CampForm() {
 
   const canPlan = now ? planOpen(now) : true;
   const canMember = now ? memberOpen(now) : true;
+  const canMarketing = now ? marketingOpen(now) : true;
+  const canDev = canPlan || canMember;
   // 기획 마감 뒤에 기획을 골라 둔 상태면 풀어 준다
   useEffect(() => {
     if (!canPlan && type === 'plan') setType(null);
-  }, [canPlan, type]);
+    if (!canMember && type === 'member') setType(null);
+    if (!canMarketing && type === 'marketing') {
+      setType(null);
+      setTrack(null);
+    }
+  }, [canPlan, canMember, canMarketing, type]);
 
   const set = <K extends keyof Values>(key: K, v: Values[K]) => {
     setValues((s) => ({ ...s, [key]: v }));
@@ -128,7 +151,8 @@ export default function CampForm() {
   function validate(): Errors {
     const e: Errors = {};
     const v = values;
-    if (!type) e.type = '신청 유형을 골라 주세요.';
+    if (!track) e.type = '게임 개발과 마케팅 중 하나를 골라 주세요.';
+    else if (!type) e.type = '기획 제출과 팀원 참여 중 하나를 골라 주세요.';
     if (!v.name.trim()) e.name = '이름을 적어 주세요.';
     if (!v.phone.trim()) e.phone = '연락처를 적어 주세요.';
     else if (!normalizePhone(v.phone)) e.phone = '010-0000-0000 형식으로 적어 주세요.';
@@ -148,6 +172,10 @@ export default function CampForm() {
       if (!v.experience.trim()) e.experience = '경험이나 써 본 툴을 적어 주세요. "처음이에요"도 괜찮아요.';
       if (v.portfolio.trim() && !isUrl(v.portfolio.trim())) e.portfolio = 'https:// 로 시작하는 주소를 넣어 주세요.';
     }
+    if (type === 'marketing') {
+      if (v.mkFields.length === 0) e.mkFields = '관심 있는 일을 하나 이상 골라 주세요.';
+      if (!v.mkExperience.trim()) e.mkExperience = '경험이나 써 본 툴을 적어 주세요. "처음이에요"도 괜찮아요.';
+    }
     if (!v.consent) e.consent = '개인정보 수집 · 이용에 동의해야 신청할 수 있어요.';
     return e;
   }
@@ -165,14 +193,14 @@ export default function CampForm() {
     }
     if (!type) return;
     const v = values;
-    const label = type === 'plan' ? '기획 제출' : '팀원 참여';
+    const label = type === 'plan' ? '기획 제출' : type === 'member' ? '팀원 참여' : '마케팅';
     const p = new FormData();
     // Formspree 예약 필드 — 메일 제목, 답장 주소, 스팸 함정
     p.append('_subject', `${F.subjectPrefix} ${label} ${v.name.trim()}`);
     p.append('email', v.email.trim());
     p.append('_replyto', v.email.trim());
     p.append('_gotcha', v.gotcha);
-    p.append('신청 유형', type === 'plan' ? '기획 제출 (팀장)' : '팀원 참여');
+    p.append('신청 유형', type === 'plan' ? '게임 개발 · 기획 제출 (팀장)' : type === 'member' ? '게임 개발 · 팀원 참여' : '마케팅');
     p.append('이름', v.name.trim());
     p.append('연락처', normalizePhone(v.phone) ?? v.phone.trim());
     p.append('소속', v.affiliation.trim() || '-');
@@ -184,8 +212,15 @@ export default function CampForm() {
       p.append('필요한 인원', v.solo ? '없음 (혼자 만든다)' : Object.entries(v.planRoles).map(([r, n]) => `${r} ${n}명`).join(', '));
       p.append('엔진 · 툴', v.tools.trim() || '-');
       p.append('기획서 링크', v.docLink.trim() || '-');
+    } else if (type === 'marketing') {
+      p.append('관심 있는 일', F.marketingFields.filter((r) => v.mkFields.includes(r)).join(', '));
+      p.append('경험 · 사용 툴', v.mkExperience.trim());
+      p.append('운영 채널 · 포트폴리오', v.mkChannels.trim() || '-');
+      p.append('맡고 싶은 범위', v.mkScope || '-');
+      p.append('좋아하는 게임 · 장르', v.mkGames.trim() || '-');
+      p.append('참여 가능 시간', v.hours || '-');
     } else {
-      // 누른 순서가 아니라 보기 순서대로 (프리셋으로 먼저 골라진 역할이 앞에 오지 않게)
+      // 누른 순서가 아니라 보기 순서대로
       p.append('희망 역할', F.memberRoles.filter((r) => v.memberRoles.includes(r)).join(', '));
       p.append('경험 · 사용 툴', v.experience.trim());
       p.append('포트폴리오', v.portfolio.trim() || '-');
@@ -202,6 +237,7 @@ export default function CampForm() {
       setSentType(type);
       setValues(EMPTY);
       setType(null);
+      setTrack(null);
       setStatus('success');
       document.getElementById('apply')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     } catch {
@@ -225,7 +261,7 @@ export default function CampForm() {
     </p>
   );
 
-  if (!canMember) {
+  if (!canMember && !canMarketing && !canPlan) {
     return (
       <div className={styles.dialog} role="status">
         <p className={styles.closedTitle}>{F.closed}</p>
@@ -281,10 +317,19 @@ export default function CampForm() {
     />
   );
 
+  const clearTypeError = () => errors.type && setErrors((e) => ({ ...e, type: undefined }));
+  const pickTrack = (t: Track) => {
+    if (t === 'marketing' ? !canMarketing : !canDev) return;
+    setTrack(t);
+    // 마케팅은 갈래가 곧 유형이다. 개발은 기획 · 팀원 중 하나를 더 고른다
+    if (t === 'marketing') setType('marketing');
+    else if (type === 'marketing') setType(null);
+    clearTypeError();
+  };
   const choose = (t: CampType) => {
-    if (t === 'plan' && !canPlan) return;
+    if ((t === 'plan' && !canPlan) || (t === 'member' && !canMember)) return;
     setType(t);
-    if (errors.type) setErrors((e) => ({ ...e, type: undefined }));
+    clearTypeError();
   };
 
   return (
@@ -292,14 +337,16 @@ export default function CampForm() {
       <span id="apply-plan" className={styles.anchor} />
       <span id="apply-member" className={styles.anchor} />
 
-      {/* 신청 유형 — 포스터의 대화창 선택지 모양 */}
+      <span id="apply-marketing" className={styles.anchor} />
+
+      {/* 신청 유형 — 포스터의 대화창 선택지 모양. 먼저 개발/마케팅, 개발이면 기획/팀원을 한 번 더 */}
       <div className={`${styles.dialog} ${styles.choiceBox}`} data-invalid={errors.type ? 'true' : undefined}>
         <p className={styles.choiceQ}>어떻게 참여할까요?</p>
-        <div role="radiogroup" aria-label="신청 유형" className={styles.choiceList}>
-          {camp.paths.map((p) => {
-            const t = p.type as CampType;
-            const disabled = t === 'plan' && !canPlan;
-            const on = type === t;
+        <div role="radiogroup" aria-label="참여 분야" className={styles.choiceList}>
+          {F.tracks.map((tr) => {
+            const t = tr.id as Track;
+            const disabled = t === 'marketing' ? !canMarketing : !canDev;
+            const on = track === t;
             return (
               <button
                 key={t}
@@ -308,22 +355,56 @@ export default function CampForm() {
                 aria-checked={on}
                 disabled={disabled}
                 className={`${styles.choice} ${on ? styles.choiceOn : ''}`}
-                onClick={() => choose(t)}
+                onClick={() => pickTrack(t)}
               >
                 <span className={styles.choiceCaret} aria-hidden="true">
                   ▶
                 </span>
                 <span className={styles.choiceText}>
-                  {p.label}
-                  <span className={styles.choiceSub}>
-                    {p.role} · {p.due}
-                  </span>
+                  {tr.label}
+                  <span className={styles.choiceSub}>{disabled ? F.trackClosed : tr.sub}</span>
                 </span>
               </button>
             );
           })}
         </div>
-        {!canPlan && <p className={styles.notice}>{F.planClosed}</p>}
+
+        {track === 'dev' && (
+          <>
+            <p className={`${styles.choiceQ} ${styles.choiceQSub}`}>게임 개발엔 어떻게?</p>
+            <div role="radiogroup" aria-label="게임 개발 참여 방식" className={styles.choiceList}>
+              {camp.paths
+                .filter((p) => p.type !== 'marketing')
+                .map((p) => {
+                  const t = p.type as CampType;
+                  const disabled = (t === 'plan' && !canPlan) || (t === 'member' && !canMember);
+                  const on = type === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      disabled={disabled}
+                      className={`${styles.choice} ${on ? styles.choiceOn : ''}`}
+                      onClick={() => choose(t)}
+                    >
+                      <span className={styles.choiceCaret} aria-hidden="true">
+                        ▶
+                      </span>
+                      <span className={styles.choiceText}>
+                        {p.label}
+                        <span className={styles.choiceSub}>
+                          {p.role} · {p.due}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+            </div>
+            {!canPlan && <p className={styles.notice}>{F.planClosed}</p>}
+          </>
+        )}
         {err('type')}
       </div>
 
@@ -412,6 +493,57 @@ export default function CampForm() {
                 {input('docLink', { type: 'url', placeholder: 'https://', inputMode: 'url' })}
               </Field>
             </fieldset>
+          ) : type === 'marketing' ? (
+            <fieldset className={styles.group}>
+              <legend className={styles.legend}>마케팅</legend>
+              <p className={styles.groupNote}>잘 몰라도 괜찮아요. 해 보고 싶은 것만 골라 주세요.</p>
+              <Field k="mkFields" error={errors.mkFields} label="관심 있는 일" req hint={F.marketingFieldsHint}>
+                <div className={styles.roleGrid}>
+                  {F.marketingFields.map((r) => {
+                    const on = values.mkFields.includes(r);
+                    return (
+                      <label key={r} className={`${styles.roleItem} ${styles.check} ${on ? styles.roleOn : ''}`}>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={(e) => set('mkFields', e.target.checked ? [...values.mkFields, r] : values.mkFields.filter((x) => x !== r))}
+                        />
+                        <span>{r}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </Field>
+              <Field k="mkExperience" error={errors.mkExperience} label="경험 · 사용 툴" req hint={'"처음이에요"도 괜찮아요.'}>
+                {input('mkExperience', { placeholder: '예: 처음이에요 / 인스타 계정 운영, 캔바 · 캡컷' })}
+              </Field>
+              <Field k="mkChannels" error={errors.mkChannels} label="운영 중인 채널 · 포트폴리오" hint="인스타 · 유튜브 · 블로그 계정이나 만든 콘텐츠 링크">
+                {input('mkChannels', { placeholder: '예: 인스타 @계정, https://...' })}
+              </Field>
+              <Field k="mkScope" error={errors.mkScope} label="맡고 싶은 범위" hint="한 팀의 게임을 맡을지, 캠프 전체를 알릴지">
+                <div className={styles.roleGrid}>
+                  {F.marketingScopes.map((h) => (
+                    <label key={h} className={`${styles.roleItem} ${styles.check} ${values.mkScope === h ? styles.roleOn : ''}`}>
+                      <input type="radio" name="mkScope" checked={values.mkScope === h} onChange={() => set('mkScope', h)} />
+                      <span>{h}</span>
+                    </label>
+                  ))}
+                </div>
+              </Field>
+              <Field k="mkGames" error={errors.mkGames} label="좋아하는 게임 · 장르" hint="어떤 게임을 알리고 싶은지 팀을 이을 때 참고해요.">
+                {input('mkGames', { placeholder: '예: 스타듀 밸리 같은 힐링 게임, 로그라이크' })}
+              </Field>
+              <Field k="hours" error={errors.hours} label="참여 가능 시간">
+                <div className={styles.roleGrid}>
+                  {F.hours.map((h) => (
+                    <label key={h} className={`${styles.roleItem} ${styles.check} ${values.hours === h ? styles.roleOn : ''}`}>
+                      <input type="radio" name="hours" checked={values.hours === h} onChange={() => set('hours', h)} />
+                      <span>{h}</span>
+                    </label>
+                  ))}
+                </div>
+              </Field>
+            </fieldset>
           ) : (
             <fieldset className={styles.group}>
               <legend className={styles.legend}>참여</legend>
@@ -479,7 +611,7 @@ export default function CampForm() {
 
           <button type="submit" className={styles.submit} disabled={status === 'sending'}>
             <span aria-hidden="true">▶ </span>
-            {status === 'sending' ? '보내는 중…' : `${type === 'plan' ? '기획' : '팀원'} 신청 보내기`}
+            {status === 'sending' ? '보내는 중…' : `${type === 'plan' ? '기획' : type === 'member' ? '팀원' : '마케팅'} 신청 보내기`}
           </button>
           {contactLine}
         </>
