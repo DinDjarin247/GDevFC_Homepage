@@ -237,7 +237,10 @@ begin
 
   -- 순위는 이 플레이어의 최고 기록 기준 (이번 점수가 더 낮으면 기존 기록의 순위)
   v_eff := greatest(v_score, coalesce(v_best, 0));
-  select count(*) + 1 into v_rank from santa_board where score > v_eff;
+  -- 점수가 같으면 먼저 등록한 사람이 앞선다 (랭킹 화면의 정렬과 같은 기준)
+  select count(*) + 1 into v_rank
+  from santa_board b, (select score, created_at from santa_board where player = v_player) me
+  where b.score > me.score or (b.score = me.score and b.created_at < me.created_at);
   select count(*) into v_of from santa_board;
 
   return jsonb_build_object(
