@@ -714,6 +714,195 @@
   color: var(--lime);
 }
 
+/* ---------------------------------------------------------------- 산타의 카드 (느릴 때 안내) */
+
+.card {
+  position: relative;
+  margin: 6px 4px 4px;
+  padding: 22px 24px 18px;
+  /* 사탕 지팡이 줄무늬 테두리 + 크림색 종이 */
+  border: 7px solid transparent;
+  border-radius: 6px;
+  background:
+    linear-gradient(#fbf4e2, #f6ecd2) padding-box,
+    repeating-linear-gradient(135deg, #c8323c 0 10px, #fbf4e2 10px 20px, #2f7d4f 20px 30px, #fbf4e2 30px 40px) border-box;
+  color: #3a2a22;
+  font-family: var(--font-kr);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: rotate(-0.6deg);
+}
+
+.cardWarn {
+  animation: cardIn 0.5s ease-out both;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-0.6deg);
+  }
+}
+
+/* 왼쪽 위 호랑가시 잎과 열매 */
+.cardHolly {
+  position: absolute;
+  top: -14px;
+  left: -12px;
+  width: 44px;
+  height: 34px;
+  background:
+    radial-gradient(circle at 24px 20px, #d8303c 0 5px, transparent 5.5px),
+    radial-gradient(circle at 16px 25px, #b9222e 0 5px, transparent 5.5px),
+    radial-gradient(circle at 25px 28px, #e2414c 0 4.5px, transparent 5px),
+    radial-gradient(ellipse 14px 7px at 12px 12px, #2f7d4f 0 98%, transparent 100%),
+    radial-gradient(ellipse 14px 7px at 32px 11px, #256a41 0 98%, transparent 100%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.cardStamp {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  padding: 4px 9px;
+  border: 2px solid #c8323c;
+  border-radius: 3px;
+  color: #c8323c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transform: rotate(6deg);
+  opacity: 0.85;
+}
+
+.cardTo {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #8a6a55;
+}
+
+.cardTitle {
+  margin: 0 0 8px;
+  padding-right: 84px;
+  font-size: 19px;
+  line-height: 1.4;
+  color: #b3242f;
+}
+
+.cardBody {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.cardSteps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cardSteps b {
+  color: #256a41;
+}
+
+.cardAddress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cardAddress code {
+  padding: 5px 10px;
+  border: 1px dashed #b98c5e;
+  background: #fffaf0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #3a2a22;
+  user-select: all;
+  word-break: break-all;
+}
+
+.cardAddress button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: #2f7d4f;
+  color: #fff;
+  font-family: var(--font-kr);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cardAddress button:hover {
+  background: #256a41;
+}
+
+.cardAfter {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-left: 4px solid #c8323c;
+  background: rgba(200, 50, 60, 0.09);
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 600;
+  color: #8f1d27;
+  word-break: keep-all;
+}
+
+.cardTip {
+  margin: 0 0 8px;
+  padding-top: 10px;
+  border-top: 1px dashed #c9b28f;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #5b4638;
+}
+
+.cardTip b,
+.cardSmall b {
+  color: #256a41;
+}
+
+.cardFrom {
+  margin: 0;
+  text-align: right;
+  font-size: 13px;
+  font-style: italic;
+  color: #8a6a55;
+}
+
+.cardSmall {
+  padding: 12px 40px 12px 30px;
+  border-width: 5px;
+  transform: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.cardSmall .cardBody {
+  margin: 0;
+  font-size: 13px;
+}
+
+.cardClose {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: #8a6a55;
+  font-size: 13px;
+  cursor: pointer;
+}
+
 /* ---------------------------------------------------------------- 좁은 화면 */
 
 @media (max-width: 1240px) {
@@ -732,6 +921,14 @@
 
   .toolbar {
     order: 2;
+  }
+
+  .card {
+    order: 3;
+  }
+
+  .cardWarn {
+    order: 0;
   }
 
   .browserNote {
@@ -769,6 +966,18 @@
     min-width: 0;
   }
 
+  .card {
+    padding: 20px 16px 16px;
+  }
+
+  .cardTo {
+    padding-right: 84px;
+  }
+
+  .cardTitle {
+    padding-right: 0;
+  }
+
   .row {
     grid-template-columns: 24px minmax(0, 1fr) auto auto;
     gap: 6px;
@@ -788,6 +997,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cardWarn {
+    animation: none;
+  }
+
   .barIdle {
     animation: none;
     width: 100%;

@@ -12,7 +12,7 @@
 //   npm run santa -- reject <id> [이유] 기록을 탈락시킨다 (랭킹에서 빠진다)
 //   npm run santa -- close 2026-12-31T23:59:59+09:00   마감 시각을 정한다 (그 뒤로는 제출이 안 된다)
 //   npm run santa -- open              마감을 없앤다
-//   npm run santa -- file <payload.json>   DB 없이 파일 하나만 검증 (시험용)
+//   npm run santa -- file <payload.json> [...]   DB 없이 파일만 검증 (시험용)
 //
 // 판정: 리플레이를 같은 게임 파일로 다시 돌린 점수가 제출 점수와 같으면 verified.
 // 다르면 크롬 계열에서 낸 기록은 rejected, 사파리 · 파이어폭스는 계산 오차로 어긋날 수 있어 review 로 둔다.
@@ -181,18 +181,22 @@ async function printBoard(supabase, limit = 20) {
 
 async function main() {
   if (cmd === 'file') {
-    const input = args[0];
-    if (!input) return console.error('usage: npm run santa -- file <payload.json>');
-    const payload = JSON.parse(fs.readFileSync(input, 'utf8'));
+    const inputs = args.filter((a) => !a.startsWith('--'));
+    if (!inputs.length) return console.error('usage: npm run santa -- file <payload.json> [...]');
     const verifier = await openVerifier();
+    let failed = 0;
     try {
-      const res = await verifier.run(payload.replay);
-      const verdict = judge(res, payload.score, payload.device?.ua ?? 'Chrome/');
-      console.log(JSON.stringify({ ...verdict, stages: res.stages.map((s) => ({ id: s.id, claimed: s.claimed, simulated: s.simulated, match: s.match })) }, null, 2));
-      process.exitCode = verdict.status === 'verified' ? 0 : 1;
+      for (const input of inputs) {
+        const payload = JSON.parse(fs.readFileSync(input, 'utf8'));
+        const res = await verifier.run(payload.replay);
+        const verdict = judge(res, payload.score, payload.device?.ua ?? 'Chrome/');
+        if (verdict.status !== 'verified') failed++;
+        console.log(`${STATUS[verdict.status]}  ${String(payload.score).padStart(9)}  ${payload.name ?? path.basename(input)}  — ${verdict.note}`);
+      }
     } finally {
       await verifier.close();
     }
+    process.exitCode = failed ? 1 : 0;
     return;
   }
 

@@ -21,6 +21,7 @@ import {
   type SantaGhost,
   type SantaRow,
 } from '@/lib/santa';
+import SantaCard, { detectGpu, type Gpu } from './SantaCard';
 import styles from '@/app/killing-santa/killing-santa.module.css';
 
 const { labels, status: statusLabels, claim: claimText, check: checkText, messages } = santa;
@@ -77,6 +78,7 @@ export default function SantaArcade() {
   const [touchOnly, setTouchOnly] = useState(false);
   const [otherEngine, setOtherEngine] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [gpu, setGpu] = useState<Gpu>('unknown');
 
   const frameRef = useRef<HTMLIFrameElement>(null);
   const boardRef = useRef<SantaBoard | null>(null);
@@ -100,6 +102,9 @@ export default function SantaArcade() {
     setMe(getPlayerTag());
     setTouchOnly(window.matchMedia('(hover: none) and (pointer: coarse)').matches);
     setOtherEngine(!isChromiumLike());
+    // 주소 뒤 ?gpu=software 로 느린 브라우저용 카드를 미리 볼 수 있다
+    const forced = new URLSearchParams(window.location.search).get('gpu');
+    setGpu(forced === 'software' || forced === 'none' || forced === 'hardware' ? forced : detectGpu());
     void refresh();
     void fetchGhost().then((g) => {
       ghostRef.current = g;
@@ -198,6 +203,7 @@ export default function SantaArcade() {
     }
   }, [code]);
 
+  const slowGpu = gpu === 'software' || gpu === 'none';
   const rows = board?.rows ?? [];
   const closesAt = board?.closesAt ?? null;
   const closed = closesAt !== null && now > new Date(closesAt).getTime();
@@ -244,6 +250,8 @@ export default function SantaArcade() {
 
       <div className={styles.columns}>
         <section className={styles.gameCol}>
+          {slowGpu && <SantaCard gpu={gpu} finished={!!flash} />}
+
           <div className={`${styles.stage} ${fill ? styles.stageFill : ''}`}>
             {phase === 'idle' ? (
               <div className={styles.cover}>
@@ -294,6 +302,8 @@ export default function SantaArcade() {
             </button>
             <span className={styles.toolNote}>{santa.controlsNote}</span>
           </div>
+
+          {!slowGpu && <SantaCard gpu={gpu} finished={!!flash} />}
 
           {otherEngine && <p className={styles.browserNote}>{santa.browserNote}</p>}
           {touchOnly && phase === 'idle' && <p className={styles.browserNote}>폰은 가로로 돌리면 화면이 넓어집니다.</p>}
