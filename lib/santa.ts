@@ -161,6 +161,8 @@ export async function fetchGhost(): Promise<SantaGhost | null> {
 
 /** 게임이 보낸 점수 묶음을 그대로 올린다 */
 export async function submitScore(payload: Record<string, unknown>): Promise<SantaSubmitResult> {
+  // 선물을 잘못 배달하면 -100점이라 합계가 0 이하가 될 수 있다. 서버는 이런 기록을 받지 않으므로 보내지 않는다
+  if (typeof payload.score === 'number' && payload.score <= 0) return { ok: false, error: 'zero' };
   try {
     const hash = await claimHash(getClaimCode());
     const { data, error } = await supabase.rpc('santa_submit', { p: payload, p_claim: hash });
