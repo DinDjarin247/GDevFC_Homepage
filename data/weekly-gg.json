@@ -53,6 +53,23 @@
   },
   "games": [
     {
+      "id": "killing-santa",
+      "title": "KILLING SANTA",
+      "creator": "G DEV. F.C.",
+      "stage": "beta",
+      "engine": "Three.js",
+      "genre": "3D 썰매 슈팅",
+      "tagline": "크리스마스 이벤트 랭킹전. 썰매로 9개 나라의 대공망을 한 번에 돌파하고 점수를 겨룬다. 1등에게 상품.",
+      "description": "",
+      "controls": [],
+      "thumbnail": null,
+      "play": {
+        "type": "page",
+        "href": "/killing-santa",
+        "label": "이벤트 · 랭킹전"
+      }
+    },
+    {
       "id": "run-woowang",
       "title": "달려라 우왕이",
       "creator": "G DEV. F.C.",

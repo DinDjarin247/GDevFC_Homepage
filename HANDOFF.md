@@ -8,6 +8,17 @@
 
 ## 0. 지금 상태 한 줄 요약
 
+**2026-12-21 추가: KILLING SANTA 이벤트 랭킹전 `/killing-santa`.** 게임(iframe) + 점수 랭킹 + 1등 인증.
+가입 없이 이름만 적고 등록한다. 자세한 것은 [README.md](README.md) 의 "KILLING SANTA 이벤트 랭킹전".
+- 랭킹은 Supabase. **`supabase/migrations/0007_santa_scores.sql` 을 SQL Editor 에서 실행해야 켜진다**
+  (실행 전에는 페이지에 "랭킹을 불러오지 못했어요" 가 나오고 기록 등록이 안 된다).
+- 1등 인증 = 리플레이 검증(`npm run santa -- verify`, 운영진 PC 에서 수시로) + 기기별 인증 코드
+  (수상자가 코드를 보여 주면 페이지 맨 아래 "수상 확인" 에서 확인). 상품은 `검증 완료` 기록 기준.
+- 마감은 `npm run santa -- close <시각>`. 아직 정하지 않았다 (지금은 마감 없음).
+- 로컬 확인은 진짜 DB 대신 PGlite(메모리 Postgres)에 0007 을 올린 가짜 API 로 했다: 플레이 → 등록 → 순위 →
+  코드 확인 → 조작한 점수 탈락까지. 운영 DB 에서의 확인은 SQL 실행 뒤에.
+- 제작자 표기를 몰라 주간줴줴 카드에 `G DEV. F.C.` 로 적었다 (`data/weekly-gg.json`).
+
 **2026-12-02 추가: 겨울캠프 신청 페이지 `/winter-camp`.** 소개 + 신청 폼(기획 제출 / 팀원 참여). 포스터 QR 주소는
 `https://g-dev-fc-homepage.vercel.app/winter-camp/?src=poster`. 문구 · 일정 · 마감 · 연락처는
 `data/winter-camp.json` 한 곳에. 신청은 지원하기와 같은 Formspree 폼으로 가고 메일 제목 `[윈터캠프] {유형} {이름}` 으로 구분한다
@@ -200,6 +211,7 @@ git clone https://github.com/mankidev/codixel ~/.claude/skills/codixel
 
 ## 6. 사용자가 정하거나 해 줘야 하는 것
 
+- **`supabase/migrations/0007_santa_scores.sql` 실행** (KILLING SANTA 랭킹). 안 하면 랭킹이 안 켜진다
 - **Supabase SQL 실행 여부 확인**: `supabase/migrations/0005_jump_scores.sql` (뛰어라 우왕이 랭킹),
   `0006_arcade_scores_character.sql` (리더보드의 캐릭터 아이콘). 실행했다는 확인을 받지 못했다
 - `/events` 주소를 `/calendar` 로 바꿀지

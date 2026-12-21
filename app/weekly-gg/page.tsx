@@ -49,7 +49,7 @@ export default function WeeklyGGPage() {
                       {stages[game.stage].en}
                     </span>
                     <span className={`${styles.kind} ${styles[game.play.type]}`}>
-                      {labels[game.play.type]}
+                      {(game.play.type === 'page' && game.play.label) || labels[game.play.type]}
                     </span>
                   </div>
                   <h2 className={styles.cardTitle}>{game.title}</h2>

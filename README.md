@@ -484,6 +484,47 @@ DOM 으로 얹습니다. 물리 · 코스는 `lib/run/`, 화면은 `components/r
 
 `/weekly-gg/submit` 폼은 구글 드라이브 링크를 지원 폼과 같은 Formspree 로 보낸다(메일 제목 `[주간줴줴 게임 제출] 제목`, 답장 주소 = 제출자 이메일). 받은 빌드를 확인한 뒤 위 순서대로 직접 올린다.
 
+## KILLING SANTA 이벤트 랭킹전 (`/killing-santa`)
+
+크리스마스 이벤트 게임과 점수 랭킹. 가입 없이 이름만 적으면 기록이 올라가고, 1등에게 상품을 준다.
+
+| 무엇 | 어디 |
+|---|---|
+| 게임 본체 (파일 하나, 약 8MB) | `public/wgg-builds/killing-santa/index.html` — 버전 `killing-santa/14` |
+| 화면 (게임 + 랭킹 + 인증 코드) | `components/santa/SantaArcade.tsx`, `app/killing-santa/` |
+| 문구 · 규칙 | `data/killing-santa.json` |
+| 랭킹 저장소 | `supabase/migrations/0007_santa_scores.sql` (**SQL Editor 에서 한 번 실행**) |
+| 운영 도구 | `npm run santa` (`scripts/santa.mjs`) |
+
+**동작** — 게임은 점수를 직접 올리지 않고 부모 창에 `killing-santa:score` 메시지로 넘긴다. 화면이 그것을 받아
+`santa_submit()` 으로 올리고, 순위와 랭킹을 게임에 돌려준다. 표에는 직접 쓸 수 없고 이 함수만 쓸 수 있다
+(형식 · 점수 합계 · 리플레이 해시 · 마감 · 도배를 검사). 한 사람의 기록은 가장 높은 것 하나만 랭킹에 나온다.
+
+**1등 인증** — 두 가지를 본다.
+
+1. **점수가 진짜인가**: 기록마다 플레이 입력 전체(리플레이)가 같이 저장된다. `npm run santa -- verify` 가 게임을
+   창 없이 띄워 리플레이를 다시 돌리고, 점수가 같으면 `검증 완료`, 다르면 `탈락`(랭킹에서 빠짐)으로 바꾼다.
+   사파리 · 파이어폭스 · 아이폰에서 낸 기록은 계산 오차로 어긋날 수 있어 `확인 필요`로 남는다 —
+   `approve <id>` / `reject <id>` 로 정한다. **상품은 `검증 완료` 기록 기준.**
+2. **이 사람이 그 기록의 주인인가**: 브라우저가 12자 인증 코드를 만들어 그 기기에만 저장하고, 서버에는 해시만 보낸다.
+   수상자가 코드를 보여 주면 페이지 맨 아래 "수상 확인 (운영진용)" 이나 `npm run santa -- claim <코드>` 로 확인한다.
+   이름은 누구나 똑같이 쓸 수 있으므로 **이름이 아니라 코드로** 확인할 것.
+
+**운영 순서**
+
+```bash
+npm run santa -- close 2026-12-31T23:59:59+09:00   # 마감 시각 (그 뒤로는 제출이 안 되고, 페이지에 마감이 표시된다)
+npm run santa -- verify                             # 수시로. 대기 기록을 점수 높은 순으로 검증 (크롬 또는 엣지 필요)
+npm run santa -- board                              # 랭킹 + 검증 상태 + 기록 id
+npm run santa -- claim ABCD-EFGH-JKMN               # 수상자의 코드 확인
+```
+
+검증된 1등의 비행 경로는 `santa_ghost` 에 들어가 게임 안에서 유령 썰매로 보인다 (`verify` 가 갱신).
+
+**게임을 새 빌드로 바꿀 때** — 버전 문자열이 바뀌면 옛 리플레이는 새 빌드에서 검증되지 않는다. `0007` 의
+`'killing-santa/14'`, `scripts/santa.mjs` 의 `GAME_VERSION`, `data/killing-santa.json` 의 `game.version` 을 같이 바꾸고,
+이전 기록은 지우거나 이전 `index.html` 을 보관한다.
+
 ## 디자인 토큰
 
 색상·폰트·간격은 `app/globals.css` 의 CSS 변수에 모여 있습니다.

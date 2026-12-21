@@ -48,7 +48,7 @@ export type WeeklyPlay =
     }
   | { type: 'download'; file: string; size: string; run: string }
   /** 홈페이지에 직접 만든 게임 — iframe 이 아니라 그 페이지로 바로 보낸다 (리더보드 등 자체 화면이 있다) */
-  | { type: 'page'; href: string }
+  | { type: 'page'; href: string; /** 목록의 꼬리표를 "미니게임" 대신 다른 말로 (예: "이벤트 · 랭킹전") */ label?: string }
   | { type: 'soon'; note: string };
 
 export type WeeklyGame = {

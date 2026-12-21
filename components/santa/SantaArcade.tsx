@@ -1,0 +1,562 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import santa from '@/data/killing-santa.json';
+import {
+  checkClaim,
+  fetchBoard,
+  fetchGhost,
+  formatCode,
+  getClaimCode,
+  getPlayerTag,
+  getSavedName,
+  isChromiumLike,
+  isCode,
+  saveName,
+  setClaimCode,
+  setPlayerTag,
+  submitScore,
+  type SantaBoard,
+  type SantaClaim,
+  type SantaGhost,
+  type SantaRow,
+} from '@/lib/santa';
+import styles from '@/app/killing-santa/killing-santa.module.css';
+
+const { labels, status: statusLabels, claim: claimText, check: checkText, messages } = santa;
+
+type Phase = 'idle' | 'loading' | 'ready';
+type Flash = { rank: number; of: number; stored: boolean; score: number } | null;
+
+const REFRESH_MS = 20000;
+const SHORT_LIST = 20;
+
+const num = (n: number) => n.toLocaleString('ko-KR');
+
+function when(iso: string) {
+  return new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
+}
+
+function progress(row: Pick<SantaRow, 'cleared' | 'stages_cleared'>) {
+  return row.cleared ? labels.allClear : `${row.stages_cleared} / 9`;
+}
+
+function StatusTag({ status }: { status: SantaRow['status'] }) {
+  return (
+    <span className={`${styles.status} ${styles[`st_${status}`]}`}>
+      {status === 'verified' && <span aria-hidden="true">✔ </span>}
+      {statusLabels[status]}
+    </span>
+  );
+}
+
+/**
+ * KILLING SANTA 이벤트 화면 — 게임(iframe) + 랭킹 + 인증 코드.
+ *
+ * 게임은 점수를 직접 올리지 않고 부모 창에 메시지로 넘긴다 (패키지의 HANDOFF_RANKING.md).
+ * 여기서 그 메시지를 받아 Supabase 에 올리고, 순위와 랭킹을 게임에 돌려준다.
+ */
+export default function SantaArcade() {
+  const [board, setBoard] = useState<SantaBoard | null>(null);
+  const [boardState, setBoardState] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [run, setRun] = useState(0);
+  const [fill, setFill] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [me, setMe] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [flash, setFlash] = useState<Flash>(null);
+  const [touchOnly, setTouchOnly] = useState(false);
+  const [otherEngine, setOtherEngine] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const boardRef = useRef<SantaBoard | null>(null);
+  const ghostRef = useRef<SantaGhost | null>(null);
+
+  const refresh = useCallback(async () => {
+    const next = await fetchBoard();
+    if (next) {
+      boardRef.current = next;
+      setBoard(next);
+      setBoardState('ok');
+    } else {
+      setBoardState((s) => (s === 'ok' ? 'ok' : 'error'));
+    }
+    setNow(Date.now());
+    return next;
+  }, []);
+
+  useEffect(() => {
+    setCode(getClaimCode());
+    setMe(getPlayerTag());
+    setTouchOnly(window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+    setOtherEngine(!isChromiumLike());
+    void refresh();
+    void fetchGhost().then((g) => {
+      ghostRef.current = g;
+    });
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh();
+    }, REFRESH_MS);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  const post = useCallback((message: Record<string, unknown>) => {
+    frameRef.current?.contentWindow?.postMessage(message, window.location.origin);
+  }, []);
+
+  const topForGame = useCallback(
+    () => (boardRef.current?.rows ?? []).slice(0, 20).map((r) => ({ name: r.name, score: r.score, cleared: r.cleared })),
+    [],
+  );
+
+  // 랭킹이 바뀌면 게임 안의 "랭킹 보기" · HI SCORE 도 맞춘다
+  useEffect(() => {
+    if (phase === 'ready' && board) post({ type: 'killing-santa:config', config: { leaderboard: topForGame() } });
+  }, [board, phase, post, topForGame]);
+
+  useEffect(() => {
+    if (phase === 'idle') return;
+    async function onMessage(e: MessageEvent) {
+      if (e.origin !== window.location.origin) return;
+      if (e.source !== frameRef.current?.contentWindow) return;
+      const m = e.data as { type?: string } & Record<string, unknown>;
+      if (!m || typeof m.type !== 'string') return;
+
+      if (m.type === 'killing-santa:ready') {
+        setPhase('ready');
+        const ghost = ghostRef.current;
+        post({
+          type: 'killing-santa:config',
+          config: {
+            name: getSavedName(),
+            arcadeOnly: true,
+            targetOrigin: window.location.origin,
+            leaderboard: topForGame(),
+            ...(ghost ? { ghostReplay: ghost.replay, ghostName: ghost.name } : {}),
+          },
+        });
+      }
+
+      if (m.type === 'killing-santa:score') {
+        const { type: _type, ...payload } = m;
+        if (typeof payload.name === 'string') saveName(payload.name);
+        const res = await submitScore(payload);
+        const fresh = await refresh();
+        const leaderboard = (fresh?.rows ?? []).slice(0, 20).map((r) => ({ name: r.name, score: r.score, cleared: r.cleared }));
+        if (res.ok) {
+          setPlayerTag(res.player);
+          setMe(res.player);
+          setFlash({ rank: res.rank, of: res.of, stored: res.stored, score: res.best });
+          post(
+            res.stored
+              ? { type: 'killing-santa:rank', rank: res.rank, of: res.of, leaderboard }
+              : { type: 'killing-santa:rank', message: messages.kept, leaderboard },
+          );
+        } else {
+          const text = (messages as Record<string, string>)[res.error] ?? messages.bad;
+          post({ type: 'killing-santa:rank', message: text, leaderboard });
+        }
+      }
+    }
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [phase, post, refresh, topForGame]);
+
+  // 화면 채우기 — iOS 처럼 전체화면 API 가 없는 곳에서도 되도록 CSS 로 덮는다
+  useEffect(() => {
+    if (!fill) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [fill]);
+
+  const start = useCallback(() => {
+    setPhase('loading');
+    setRun((n) => n + 1);
+    if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) setFill(true);
+  }, []);
+
+  const copy = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(formatCode(code));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* 복사가 막힌 브라우저 — 코드는 화면에 보이므로 그대로 둔다 */
+    }
+  }, [code]);
+
+  const rows = board?.rows ?? [];
+  const closesAt = board?.closesAt ?? null;
+  const closed = closesAt !== null && now > new Date(closesAt).getTime();
+  const myIndex = me ? rows.findIndex((r) => r.player === me) : -1;
+  const mine = myIndex >= 0 ? rows[myIndex] : null;
+  const podium = rows.slice(0, 3);
+  const rest = rows.slice(3, expanded ? rows.length : SHORT_LIST);
+  // 개발 서버는 public 폴더의 index.html 을 폴더 주소로 내주지 않는다 (GamePlayer 와 같은 이유)
+  const src = `${santa.game.src}${process.env.NODE_ENV === 'development' ? 'index.html' : ''}?mode=arcade`;
+
+  return (
+    <div className={styles.wrap}>
+      <header className={styles.hero}>
+        <div className={styles.heroText}>
+          <p className={styles.kicker}>
+            <span aria-hidden="true">★</span> G DEV. F.C. CHRISTMAS EVENT
+          </p>
+          <h2 className={styles.title}>{santa.title}</h2>
+          <p className={styles.lead}>{santa.lead}</p>
+          <p className={styles.prize}>
+            <strong>{santa.prize}</strong> {santa.noSignup}
+          </p>
+          {closesAt && !closed && (
+            <p className={styles.deadline}>
+              {labels.closes} <b>{when(closesAt)}</b>
+            </p>
+          )}
+        </div>
+        <div className={styles.champion} aria-live="polite">
+          <span className={styles.championLabel}>{labels.nowFirst}</span>
+          {rows[0] ? (
+            <>
+              <strong className={styles.championName}>{rows[0].name}</strong>
+              <span className={styles.championScore}>{num(rows[0].score)}</span>
+              <StatusTag status={rows[0].status} />
+            </>
+          ) : (
+            <strong className={styles.championEmpty}>{boardState === 'loading' ? '...' : '— — —'}</strong>
+          )}
+        </div>
+      </header>
+
+      {closed && <p className={styles.closed}>{labels.closed}</p>}
+
+      <div className={styles.columns}>
+        <section className={styles.gameCol}>
+          <div className={`${styles.stage} ${fill ? styles.stageFill : ''}`}>
+            {phase === 'idle' ? (
+              <div className={styles.cover}>
+                <span className={styles.coverTitle}>KILLING SANTA</span>
+                <button type="button" className={styles.playButton} onClick={start}>
+                  <span aria-hidden="true">▶</span> {labels.play}
+                </button>
+                <span className={styles.coverNote}>
+                  {santa.game.size} · {santa.noSignup}
+                </span>
+              </div>
+            ) : (
+              <>
+                <iframe
+                  key={run}
+                  ref={frameRef}
+                  className={styles.frame}
+                  src={src}
+                  title="KILLING SANTA"
+                  scrolling="no"
+                  allow="fullscreen; autoplay; gamepad"
+                  allowFullScreen
+                  onLoad={() => frameRef.current?.focus()}
+                />
+                {phase === 'loading' && (
+                  <div className={styles.loading} role="status">
+                    <span>{labels.loading}</span>
+                    <span className={styles.bar}>
+                      <span className={styles.barIdle} />
+                    </span>
+                  </div>
+                )}
+                {fill && (
+                  <button type="button" className={styles.exitFill} onClick={() => setFill(false)}>
+                    ✕ {labels.exitFill}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className={styles.toolbar}>
+            <button type="button" className={styles.tool} onClick={() => setFill(true)} disabled={phase === 'idle'}>
+              ⛶ {labels.fill}
+            </button>
+            <button type="button" className={styles.tool} onClick={start} disabled={phase === 'idle'}>
+              ↻ {labels.reload}
+            </button>
+            <span className={styles.toolNote}>{santa.controlsNote}</span>
+          </div>
+
+          {otherEngine && <p className={styles.browserNote}>{santa.browserNote}</p>}
+          {touchOnly && phase === 'idle' && <p className={styles.browserNote}>폰은 가로로 돌리면 화면이 넓어집니다.</p>}
+
+          {flash && (
+            <p className={styles.flash} role="status">
+              <strong>
+                {flash.stored ? '등록 완료!' : messages.kept} — {labels.myRank} {flash.rank}위 / {flash.of}명 ·{' '}
+                {num(flash.score)}점
+              </strong>
+              <span>아래 인증 코드를 캡처해 두세요. 1등이면 이 코드로 상품을 받습니다.</span>
+            </p>
+          )}
+
+          <ClaimPanel
+            code={code}
+            copied={copied}
+            onCopy={copy}
+            mine={mine}
+            myRank={myIndex >= 0 ? myIndex + 1 : null}
+            total={board?.total ?? 0}
+            highlight={!!flash}
+            onRestore={(next, player) => {
+              setClaimCode(next);
+              setPlayerTag(player);
+              setCode(getClaimCode());
+              setMe(player);
+              setFlash(null);
+            }}
+          />
+
+          <section className={styles.rules}>
+            <h3 className={styles.sectionTitle}>
+              <span aria-hidden="true">▸</span> {santa.rules.title}
+            </h3>
+            <ol>
+              {santa.rules.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </section>
+
+          <ClaimCheck />
+        </section>
+
+        <aside className={styles.boardCol} aria-label={labels.ranking}>
+          <div className={styles.boardHead}>
+            <h3 className={styles.boardTitle}>{labels.ranking}</h3>
+            <span className={styles.boardCount}>
+              {board ? `${num(board.total)}${labels.players}` : ''}
+            </span>
+          </div>
+
+          {mine && (
+            <p className={styles.myRank}>
+              <span className={styles.meTag}>{labels.me}</span>
+              {labels.myRank} <b>{myIndex + 1}위</b> · {num(mine.score)}점 <StatusTag status={mine.status} />
+            </p>
+          )}
+
+          {boardState === 'error' && <p className={styles.boardEmpty}>{labels.offline}</p>}
+          {boardState === 'ok' && rows.length === 0 && <p className={styles.boardEmpty}>{labels.empty}</p>}
+
+          {podium.length > 0 && (
+            <ol className={styles.podium}>
+              {podium.map((row, i) => (
+                <li
+                  key={row.id}
+                  className={`${styles.podiumRow} ${styles[`place${i + 1}`]} ${row.player === me ? styles.isMe : ''}`}
+                >
+                  <span className={styles.place}>
+                    {i === 0 && (
+                      <span className={styles.crown} aria-hidden="true">
+                        ♛
+                      </span>
+                    )}
+                    {i + 1}
+                  </span>
+                  <span className={styles.who}>
+                    <strong>{row.name}</strong>
+                    <small>
+                      {progress(row)} · <StatusTag status={row.status} />
+                      {row.player === me && <span className={styles.meTag}>{labels.me}</span>}
+                    </small>
+                  </span>
+                  <span className={styles.score}>{num(row.score)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {rest.length > 0 && (
+            <ol className={styles.list} start={4}>
+              {rest.map((row, i) => (
+                <li key={row.id} className={`${styles.row} ${row.player === me ? styles.isMe : ''}`}>
+                  <span className={styles.rowRank}>{i + 4}</span>
+                  <span className={styles.rowName}>
+                    {row.name}
+                    {row.player === me && <span className={styles.meTag}>{labels.me}</span>}
+                  </span>
+                  <span className={styles.rowMeta}>
+                    <span className={styles.rowProgress}>{progress(row)}</span>
+                    <StatusTag status={row.status} />
+                  </span>
+                  <span className={styles.rowScore}>{num(row.score)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {rows.length > SHORT_LIST && (
+            <button type="button" className={styles.more} onClick={() => setExpanded((v) => !v)}>
+              {expanded ? `${labels.less} ▴` : `${labels.more} (${rows.length}) ▾`}
+            </button>
+          )}
+
+          <p className={styles.legend}>
+            <StatusTag status="verified" /> 운영진이 리플레이를 다시 돌려 점수가 맞는 것을 확인한 기록 ·{' '}
+            <StatusTag status="pending" /> 아직 확인 전 · 상품은 <b>검증 완료</b> 기록 기준
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+type ClaimPanelProps = {
+  code: string;
+  copied: boolean;
+  onCopy: () => void;
+  mine: SantaRow | null;
+  myRank: number | null;
+  total: number;
+  highlight: boolean;
+  onRestore: (code: string, player: string) => void;
+};
+
+/** 내 인증 코드 — 1등이 본인임을 증명하는 유일한 수단 */
+function ClaimPanel({ code, copied, onCopy, mine, myRank, total, highlight, onRestore }: ClaimPanelProps) {
+  const [input, setInput] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function restore(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!isCode(input)) {
+      setNote(claimText.restoreBad);
+      return;
+    }
+    setBusy(true);
+    const res = await checkClaim(input);
+    setBusy(false);
+    if (!res || !res.found || !res.player) {
+      setNote(res ? claimText.restoreMissing : checkText.failed);
+      return;
+    }
+    onRestore(input, res.player);
+    setInput('');
+    setNote(claimText.restoreDone);
+  }
+
+  return (
+    <section className={`${styles.claim} ${highlight ? styles.claimHot : ''}`}>
+      <h3 className={styles.sectionTitle}>
+        <span aria-hidden="true">▸</span> {claimText.title}
+      </h3>
+      <p className={styles.claimLead}>{claimText.lead}</p>
+      <div className={styles.codeRow}>
+        <code className={styles.code}>{code ? formatCode(code) : '····-····-····'}</code>
+        <button type="button" className={styles.tool} onClick={onCopy} disabled={!code}>
+          {copied ? claimText.copied : claimText.copy}
+        </button>
+      </div>
+      <p className={styles.claimMine}>
+        {mine && myRank ? (
+          <>
+            이 코드의 기록: <b>{mine.name}</b> · {num(mine.score)}점 · {myRank}위 / {total}명 ·{' '}
+            <StatusTag status={mine.status} />
+          </>
+        ) : (
+          claimText.noRecord
+        )}
+      </p>
+      <p className={styles.claimWarn}>{claimText.warn}</p>
+
+      <details className={styles.details}>
+        <summary>{claimText.restoreTitle}</summary>
+        <p>{claimText.restoreLead}</p>
+        <form className={styles.inline} onSubmit={restore}>
+          <input
+            className={styles.input}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={claimText.restorePlaceholder}
+            aria-label={claimText.restoreTitle}
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={20}
+          />
+          <button type="submit" className={styles.tool} disabled={busy}>
+            {busy ? '...' : claimText.restoreButton}
+          </button>
+        </form>
+        {note && <p className={styles.note}>{note}</p>}
+      </details>
+    </section>
+  );
+}
+
+/** 운영진용 — 수상자가 보여 준 코드가 어떤 기록의 것인지 확인한다 */
+function ClaimCheck() {
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<SantaClaim | null>(null);
+  const [note, setNote] = useState('');
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setResult(null);
+    if (!isCode(input)) {
+      setNote(claimText.restoreBad);
+      return;
+    }
+    setBusy(true);
+    const res = await checkClaim(input);
+    setBusy(false);
+    if (!res) setNote(checkText.failed);
+    else if (!res.found || !res.record) setNote(checkText.missing);
+    else {
+      setNote('');
+      setResult(res);
+    }
+  }
+
+  return (
+    <details className={`${styles.details} ${styles.check}`}>
+      <summary>{checkText.title}</summary>
+      <p>{checkText.lead}</p>
+      <form className={styles.inline} onSubmit={onSubmit}>
+        <input
+          className={styles.input}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={claimText.restorePlaceholder}
+          aria-label={checkText.title}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={20}
+        />
+        <button type="submit" className={styles.tool} disabled={busy}>
+          {busy ? '...' : checkText.button}
+        </button>
+      </form>
+      {note && <p className={styles.note}>{note}</p>}
+      {result?.record && (
+        <p className={styles.checkResult}>
+          <b>
+            {result.rank}위 / {result.of}명
+          </b>{' '}
+          · {result.record.name} · {num(result.record.score)}점 · {progress(result.record)} ·{' '}
+          <StatusTag status={result.record.status} /> · 등록 {when(result.record.created_at)}
+        </p>
+      )}
+    </details>
+  );
+}
