@@ -22,9 +22,10 @@ import {
   type SantaRow,
 } from '@/lib/santa';
 import SantaCard, { detectGpu, type Gpu } from './SantaCard';
+import SantaCountdown from './SantaCountdown';
 import styles from '@/app/killing-santa/killing-santa.module.css';
 
-const { labels, status: statusLabels, claim: claimText, check: checkText, messages } = santa;
+const { labels, status: statusLabels, claim: claimText, check: checkText, messages, event: ev } = santa;
 
 type Phase = 'idle' | 'loading' | 'ready';
 type Flash = { rank: number; of: number; stored: boolean; score: number } | null;
@@ -206,6 +207,8 @@ export default function SantaArcade() {
   const slowGpu = gpu === 'software' || gpu === 'none';
   const rows = board?.rows ?? [];
   const closesAt = board?.closesAt ?? null;
+  // 마감 시각은 DB 설정이 우선, 아직 못 불러왔으면 문구 파일의 예정 시각
+  const endsAt = closesAt ?? ev.endsAt;
   const closed = closesAt !== null && now > new Date(closesAt).getTime();
   const myIndex = me ? rows.findIndex((r) => r.player === me) : -1;
   const mine = myIndex >= 0 ? rows[myIndex] : null;
@@ -223,14 +226,13 @@ export default function SantaArcade() {
           </p>
           <h2 className={styles.title}>{santa.title}</h2>
           <p className={styles.lead}>{santa.lead}</p>
-          <p className={styles.prize}>
-            <strong>{santa.prize}</strong> {santa.noSignup}
-          </p>
-          {closesAt && !closed && (
-            <p className={styles.deadline}>
-              {labels.closes} <b>{when(closesAt)}</b>
-            </p>
-          )}
+          <div className={styles.prizeTicket}>
+            <span className={styles.prizeLabel}>♛ {ev.prize.label}</span>
+            <strong className={styles.prizeName}>{ev.prize.name}</strong>
+            <strong className={styles.prizeAmount}>{ev.prize.amount}</strong>
+            <span className={styles.prizeNote}>{ev.prize.note}</span>
+          </div>
+          <SantaCountdown endsAt={endsAt} variant="big" />
         </div>
         <div className={styles.champion} aria-live="polite">
           <span className={styles.championLabel}>{labels.nowFirst}</span>
@@ -245,6 +247,21 @@ export default function SantaArcade() {
           )}
         </div>
       </header>
+
+      <section className={styles.about} aria-label={ev.about.title}>
+        <h3 className={styles.aboutTitle}>{ev.about.title}</h3>
+        <dl className={styles.aboutList}>
+          {ev.about.items.map((item) => (
+            <div key={item.k}>
+              <dt>{item.k}</dt>
+              <dd>{item.v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className={styles.contact}>
+          {ev.contact.lead} <a href={`mailto:${ev.contact.email}`}>{ev.contact.email}</a>
+        </p>
+      </section>
 
       {closed && <p className={styles.closed}>{labels.closed}</p>}
 
@@ -354,6 +371,12 @@ export default function SantaArcade() {
             <h3 className={styles.boardTitle}>{labels.ranking}</h3>
             <span className={styles.boardCount}>
               {board ? `${num(board.total)}${labels.players}` : ''}
+            </span>
+          </div>
+          <div className={styles.boardEvent}>
+            <SantaCountdown endsAt={endsAt} variant="compact" />
+            <span className={styles.boardPrize}>
+              ♛ 1위 · {ev.prize.name} {ev.prize.amount}
             </span>
           </div>
 

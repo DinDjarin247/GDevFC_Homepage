@@ -118,6 +118,194 @@
   font-size: 14px;
 }
 
+/* ---------------------------------------------------------------- 상품 · 카운트다운 · 안내 */
+
+.prizeTicket {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 2px;
+  margin: 6px 0 14px;
+  padding: 12px 18px 12px 16px;
+  border: 2px dashed var(--gold);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 77, 94, 0.14) 0 10px, transparent 10px 20px),
+    rgba(255, 215, 94, 0.08);
+}
+
+.prizeLabel {
+  grid-column: 1 / -1;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.prizeName {
+  font-size: clamp(16px, 2vw, 20px);
+  color: #fff;
+}
+
+.prizeAmount {
+  font-family: var(--font-pixel-lg);
+  font-size: clamp(22px, 3.4vw, 34px);
+  line-height: 1.2;
+  color: var(--gold);
+  text-shadow: 2px 2px 0 rgba(255, 77, 94, 0.55);
+}
+
+.prizeNote {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.countBig {
+  display: grid;
+  gap: 6px;
+}
+
+.countLabel {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.countLabel span {
+  color: var(--muted);
+}
+
+.countCells {
+  display: flex;
+  gap: 6px;
+}
+
+.countCell {
+  display: grid;
+  justify-items: center;
+  min-width: 58px;
+  padding: 6px 8px 4px;
+  border: 1px solid var(--red);
+  background: rgba(255, 77, 94, 0.1);
+}
+
+.countCell b {
+  font-family: var(--font-pixel-lg);
+  font-size: 22px;
+  line-height: 1.2;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.countCell small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.countOver .countLabel,
+.countCompact.countOver {
+  color: var(--red);
+}
+
+.countCompact {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.countCompact b {
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+
+.boardEvent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border: 1px dashed var(--gold);
+  background: rgba(255, 215, 94, 0.06);
+}
+
+.boardPrize {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.about {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.aboutTitle {
+  margin: 0 0 10px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.aboutList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.aboutList dt {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--red);
+}
+
+.aboutList dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.contact {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.contact a {
+  color: var(--gold);
+  font-weight: 700;
+  word-break: break-all;
+}
+
+@media (max-width: 1240px) {
+  .aboutList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .aboutList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .countCell {
+    min-width: 0;
+    flex: 1;
+  }
+  .prizeTicket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------------------------------------------------------------- 배치 */
 
 .columns {
