@@ -81,7 +81,6 @@ export function startSantaTracking(getFrame: () => HTMLIFrameElement | null): ()
   let sinceSend = 0;
   let dirty = true; // 열자마자 한 번 보내 방문을 센다
   let frame: HTMLIFrameElement | null = null;
-  let frameAt = 0;
   let mode = '';
   let runs = 0;
   let stage = 0;
@@ -143,18 +142,19 @@ export function startSantaTracking(getFrame: () => HTMLIFrameElement | null): ()
     }
   };
 
-  const tick = () => {
+  // 게임 창이 새로 열렸는지 (플레이 · 다시 불러오기)
+  const syncFrame = () => {
     const el = getFrame();
-    if (el !== frame) {
-      frame = el;
-      mode = '';
-      state = null;
-      stage = 0;
-      if (el) {
-        frameAt = performance.now();
-        add('play');
-      }
-    }
+    if (el === frame) return;
+    frame = el;
+    mode = '';
+    state = null;
+    stage = 0;
+    if (el) add('play');
+  };
+
+  const tick = () => {
+    syncFrame();
     const got = frame && readGame();
     if (got) {
       if (got.mode === 'pause' && mode === 'play') add('pause', { stage });
@@ -186,9 +186,11 @@ export function startSantaTracking(getFrame: () => HTMLIFrameElement | null): ()
 
   const onMessage = (e: MessageEvent) => {
     if (e.origin !== location.origin || !e.source || e.source !== getFrame()?.contentWindow) return;
+    syncFrame(); // 1초 점검보다 메시지가 먼저 올 수 있다
     const m = e.data as { type?: string } & Record<string, unknown>;
     if (m?.type === 'killing-santa:ready') {
-      add('ready', { ms: frameAt ? Math.round(performance.now() - frameAt) : null });
+      // 게임 창 자신의 시계 = 그 창을 열기 시작한 뒤 흐른 시간
+      add('ready', { ms: Math.round((e.source as Window).performance.now()) });
     } else if (m?.type === 'killing-santa:runStart') {
       runs++;
       stage = 0;
