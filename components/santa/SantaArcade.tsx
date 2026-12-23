@@ -21,6 +21,7 @@ import {
   type SantaGhost,
   type SantaRow,
 } from '@/lib/santa';
+import { startSantaTracking } from '@/lib/santaTrack';
 import SantaCard, { detectGpu, type Gpu } from './SantaCard';
 import SantaCountdown from './SantaCountdown';
 import styles from '@/app/killing-santa/killing-santa.module.css';
@@ -115,6 +116,9 @@ export default function SantaArcade() {
     }, REFRESH_MS);
     return () => window.clearInterval(timer);
   }, [refresh]);
+
+  // 플레이 통계 (이름 없이) — 게임 · 점수 등록과는 따로 돈다
+  useEffect(() => startSantaTracking(() => frameRef.current), []);
 
   const post = useCallback((message: Record<string, unknown>) => {
     frameRef.current?.contentWindow?.postMessage(message, window.location.origin);
@@ -361,6 +365,7 @@ export default function SantaArcade() {
                 <li key={item}>{item}</li>
               ))}
             </ol>
+            <p className={styles.toolNote}>{santa.statsNote}</p>
           </section>
 
           <ClaimCheck />

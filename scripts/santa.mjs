@@ -12,6 +12,7 @@
 //   npm run santa -- reject <id> [이유] 기록을 탈락시킨다 (랭킹에서 빠진다)
 //   npm run santa -- close 2026-12-31T23:59:59+09:00   마감 시각을 정한다 (그 뒤로는 제출이 안 된다)
 //   npm run santa -- open              마감을 없앤다
+//   npm run santa -- stats             플레이 통계: 어디서 그만두는지 · 몇 번 다시 하는지 (0008)
 //   npm run santa -- file <payload.json> [...]   DB 없이 파일만 검증 (시험용)
 //
 // 판정: 리플레이를 같은 게임 파일로 다시 돌린 점수가 제출 점수와 같으면 verified.
@@ -179,6 +180,132 @@ async function printBoard(supabase, limit = 20) {
   console.log(best ? `\n검증 완료 기준 1등: ${best.name} ${best.score.toLocaleString()}점` : '\n검증 완료 기록이 아직 없습니다.');
 }
 
+/** 표 전체를 읽는다 (한 번에 1000줄까지만 오므로 나눠서) */
+async function readAll(supabase, table, columns, key) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const page = must(await supabase.from(table).select(columns).order(key).range(from, from + 999), `${table} 조회`);
+    out.push(...page);
+    if (page.length < 1000) return out;
+  }
+}
+
+/** 원자료(세션 · 이벤트)에서 보고서를 만든다 */
+function buildStats(allSessions, allEvents) {
+  const lines = [];
+  const say = (s = '') => lines.push(s);
+  const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '-');
+  const median = (list) => {
+    const v = list.filter((x) => typeof x === 'number').sort((a, b) => a - b);
+    return v.length ? v[Math.floor(v.length / 2)] : null;
+  };
+  const mmss = (sec) => (sec === null ? '-' : `${Math.floor(sec / 60)}분 ${Math.round(sec % 60)}초`);
+  const count = (list, f) => {
+    const m = new Map();
+    for (const x of list) m.set(f(x), (m.get(f(x)) ?? 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]);
+  };
+
+  const sessions = allSessions.filter((s) => !s.info?.test);
+  const by = new Map(sessions.map((s) => [s.id, []]));
+  for (const e of allEvents) by.get(e.session)?.push(e);
+  const has = (s, k) => by.get(s.id).some((e) => e.kind === k);
+  const people = (list) => new Set(list.map((s) => s.visitor)).size;
+
+  say(`■ 방문 ${sessions.length}회 · ${people(sessions)}명 (시험용 ${allSessions.length - sessions.length}회 제외)`);
+  if (!sessions.length) return lines.join('\n');
+
+  say('\n■ 어디까지 갔나 (사람 수)');
+  const all = people(sessions);
+  let prev = all;
+  const step = (label, list) => {
+    const n = people(list);
+    say(`  ${label.padEnd(16)} ${String(n).padStart(5)}명   전체의 ${pct(n, all).padStart(4)}   앞 단계의 ${pct(n, prev).padStart(4)}`);
+    prev = n;
+  };
+  step('페이지 방문', sessions);
+  step('플레이 누름', sessions.filter((s) => has(s, 'play')));
+  step('게임 불러옴', sessions.filter((s) => has(s, 'ready')));
+  step('도전 시작', sessions.filter((s) => has(s, 'run')));
+  step('끝까지 한 판', sessions.filter((s) => has(s, 'stage_end')));
+  step('점수 등록 누름', sessions.filter((s) => has(s, 'submit')));
+
+  // 한 판 = 세션 + 판 번호
+  const runs = [];
+  for (const s of sessions) {
+    const map = new Map();
+    for (const e of by.get(s.id)) {
+      const n = e.data?.run;
+      if (!n || e.kind === 'submit') continue;
+      if (!map.has(n)) map.set(n, { s, n, stages: new Set(), boss: new Set(), ends: [] });
+      const r = map.get(n);
+      if (e.kind === 'stage') r.stages.add(e.data.stage);
+      if (e.kind === 'boss') r.boss.add(e.data.stage);
+      if (e.kind === 'stage_end') {
+        r.stages.add(e.data.stage);
+        r.ends.push(e.data);
+      }
+    }
+    runs.push(...map.values());
+  }
+
+  say('\n■ 재도전');
+  const perVisitor = new Map();
+  for (const r of runs) perVisitor.set(r.s.visitor, (perVisitor.get(r.s.visitor) ?? 0) + 1);
+  const n = [...perVisitor.values()];
+  if (n.length) {
+    say(`  한 사람당 평균 ${(runs.length / n.length).toFixed(1)}판 · 중앙값 ${median(n)}판 · 최다 ${Math.max(...n)}판`);
+    say(`  1판만 ${n.filter((x) => x === 1).length}명 · 2~3판 ${n.filter((x) => x > 1 && x < 4).length}명 · 4~9판 ${n.filter((x) => x > 3 && x < 10).length}명 · 10판 이상 ${n.filter((x) => x > 9).length}명`);
+  }
+  const days = new Map();
+  for (const s of sessions) days.set(s.visitor, (days.get(s.visitor) ?? new Set()).add(kst(s.started_at).split(' ').slice(0, 3).join('')));
+  say(`  다른 날 다시 온 사람 ${[...days.values()].filter((d) => d.size > 1).length}명`);
+
+  say('\n■ 스테이지별 (판 수) — 이탈 = 끝을 못 보고 창을 닫거나 새로고침');
+  say('  스테이지  도착   돌파   격추(보스전)  포기   이탈   격추까지  돌파까지');
+  for (let id = 1; id <= 9; id++) {
+    const here = runs.filter((r) => r.stages.has(id));
+    if (!here.length) continue;
+    const ends = here.map((r) => r.ends.find((e) => e.stage === id)).filter(Boolean);
+    const crash = ends.filter((e) => e.end === 'crash');
+    const clear = ends.filter((e) => e.end === 'clear');
+    const quit = ends.filter((e) => e.end === 'quit');
+    const inBoss = crash.filter((e) => e.boss && e.boss !== 'none').length;
+    say(
+      `  ${String(id).padStart(4)}     ${String(here.length).padStart(4)}  ${pct(clear.length, here.length).padStart(5)}  ${String(crash.length).padStart(5)} (${inBoss})     ${String(quit.length).padStart(4)}   ${String(here.length - ends.length).padStart(4)}   ${mmss(median(crash.map((e) => e.sec)))}   ${mmss(median(clear.map((e) => e.sec)))}`,
+    );
+  }
+
+  say('\n■ 마지막 모습 (창을 닫을 때, 방문 수)');
+  const where = { cover: '플레이 누르기 전', loading: '불러오는 중', title: '타이틀', versus: '스테이지 소개 화면', play: '비행 중', pause: '일시정지', gameover: '격추 직후', arcadeEnd: '결과 화면', result: '스테이지 돌파 화면' };
+  for (const [k, c] of count(sessions, (s) => s.last?.mode ?? 'cover')) say(`  ${(where[k] ?? k).padEnd(14)} ${c}`);
+  say(`  플레이한 방문의 순수 비행 시간: 중앙값 ${mmss(median(sessions.filter((s) => s.last?.play > 0).map((s) => s.last.play)))}`);
+
+  say('\n■ 기기 (방문 수 · 도전 시작 비율 · fps 중앙값)');
+  for (const f of ['os', 'browser']) {
+    for (const [k, c] of count(sessions, (s) => s.info?.[f] ?? '?')) {
+      const list = sessions.filter((s) => (s.info?.[f] ?? '?') === k);
+      say(`  ${String(k).padEnd(10)} ${String(c).padStart(5)}   ${pct(list.filter((s) => has(s, 'run')).length, c).padStart(4)}   ${median(list.map((s) => s.last?.fps)) ?? '-'}fps`);
+    }
+  }
+  const load = allEvents.filter((e) => e.kind === 'ready' && by.has(e.session)).map((e) => e.data?.ms);
+  if (load.length) say(`  게임 불러오기 중앙값 ${(median(load) / 1000).toFixed(1)}초`);
+  say('\n■ 유입 (방문 수)');
+  for (const [k, c] of count(sessions, (s) => s.info?.from || s.info?.ref || '직접 · QR · 앱').slice(0, 10)) say(`  ${String(c).padStart(5)}  ${k}`);
+  return lines.join('\n');
+}
+
+async function printStats(supabase) {
+  const sessions = await readAll(supabase, 'santa_play_sessions', 'id, visitor, info, last, started_at, last_at', 'num');
+  const events = await readAll(supabase, 'santa_play_events', 'id, session, kind, data, created_at', 'id');
+  console.log(buildStats(sessions, events));
+  // 원자료도 남긴다 (scripts/output 은 git 에 올라가지 않는다)
+  const out = path.join(ROOT, 'scripts', 'output', 'santa-play-stats.json');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, JSON.stringify({ sessions, events }));
+  console.log(`\n원자료: ${path.relative(ROOT, out)}`);
+}
+
 async function main() {
   if (cmd === 'file') {
     const inputs = args.filter((a) => !a.startsWith('--'));
@@ -248,6 +375,8 @@ async function main() {
     return;
   }
 
+  if (cmd === 'stats') return printStats(db());
+
   if (cmd === 'board') return printBoard(db(), Number(option('limit', '20')) || 20);
 
   if (cmd === 'claim') {
@@ -289,7 +418,7 @@ async function main() {
     return console.log(closesAt ? `마감: ${kst(closesAt)} (한국 시각)` : '마감을 없앴습니다.');
   }
 
-  console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(0, 17).join('\n'));
+  console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(0, 18).join('\n'));
 }
 
 await main();
