@@ -14,14 +14,42 @@ export type Mode = {
   locked?: boolean;
 };
 
-export type ShowcaseSlot = {
+/** 쇼케이스 상세의 구획 — 기획서마다 특징이 달라서 필요한 종류만 골라 쌓는다 */
+export type ShowcaseSection =
+  | {
+      kind: 'cards';
+      title: string;
+      lead?: string;
+      items: { title: string; text: string; image: string }[];
+    }
+  | {
+      /** 버튼을 누를 때마다 다음 그림으로 바뀌는 장면 (눈을 떼면 달라진다) */
+      kind: 'look';
+      title: string;
+      lead?: string;
+      button: string;
+      restart: string;
+      scenes: { name: string; frames: { image: string; text: string }[] }[];
+    }
+  | { kind: 'progress'; title: string; done: string[]; next: string }
+  | { kind: 'list'; title: string; items: string[] };
+
+export type ShowcaseProject = {
+  /** 주소(/showcase/<id>/)와 그림 폴더(public/showcase/<id>/)에 쓴다 */
   id: string;
-  /** null 이면 NO DATA 슬롯으로 렌더링된다. */
-  title: string | null;
-  summary: string | null;
-  genre: string | null;
-  period: string | null;
-  image: string | null;
+  title: string;
+  titleNote: string | null;
+  hook: string;
+  /** 팀 색 (#rrggbb) */
+  accent: string;
+  cover: string;
+  coverAlt: string;
+  facts: { label: string; value: string }[];
+  about: string[];
+  sections: ShowcaseSection[];
+  /** role 은 data/showcase.json 의 roles 중 하나 (역할 고르기에 쓰인다) */
+  wanted: { role: string; name: string; text: string }[];
+  wantedNote: string;
 };
 
 export type JoinField = {

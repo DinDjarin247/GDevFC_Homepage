@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import camp from '@/data/winter-camp.json';
 import join from '@/data/join.json';
+import showcase from '@/data/showcase.json';
 import { campNow, marketingOpen, memberOpen, planOpen } from '@/lib/campTime';
 import styles from '@/app/winter-camp/winter-camp.module.css';
 
@@ -28,6 +29,8 @@ const EMPTY = {
   tools: '',
   docLink: '',
   // 팀원 참여
+  /** 쇼케이스에 올라온 팀의 id ('' = 아직 못 정함) */
+  team: '',
   memberRoles: [] as string[],
   experience: '',
   portfolio: '',
@@ -62,6 +65,12 @@ function sourceParam() {
   if (typeof window === 'undefined') return '';
   const s = new URLSearchParams(window.location.search).get('src') ?? '';
   return /^[a-z0-9_-]{1,20}$/i.test(s) ? s.toLowerCase() : '';
+}
+
+/** 쇼케이스의 '이 팀에 지원하기' 로 들어오면 (?team=parasite) 그 팀을 골라 둔다 */
+function teamParam() {
+  const id = new URLSearchParams(window.location.search).get('team');
+  return showcase.projects.some((p) => p.id === id) ? id! : '';
 }
 
 /** 한 칸 — 이름표 · 필수 표시 · 도움말 · 오류 (렌더 함수 밖에 두어야 입력할 때 칸이 다시 만들어지지 않는다) */
@@ -112,6 +121,8 @@ export default function CampForm() {
       setType(preset.type);
       if (preset.memberRoles) setValues((s) => ({ ...s, memberRoles: preset.memberRoles! }));
     }
+    const team = teamParam();
+    if (team) setValues((s) => ({ ...s, team }));
     // 참여 방법 카드(#apply-plan · #apply-member)를 누르면 그 유형을 골라 둔다
     const fromHash = () => {
       const h = window.location.hash;
@@ -220,6 +231,7 @@ export default function CampForm() {
       p.append('좋아하는 게임 · 장르', v.mkGames.trim() || '-');
       p.append('참여 가능 시간', v.hours || '-');
     } else {
+      p.append('지원할 팀', showcase.projects.find((t) => t.id === v.team)?.title ?? '아직 못 정함');
       // 누른 순서가 아니라 보기 순서대로
       p.append('희망 역할', F.memberRoles.filter((r) => v.memberRoles.includes(r)).join(', '));
       p.append('경험 · 사용 툴', v.experience.trim());
@@ -547,6 +559,19 @@ export default function CampForm() {
           ) : (
             <fieldset className={styles.group}>
               <legend className={styles.legend}>참여</legend>
+              <Field k="team" label="지원할 팀">
+                <select className={styles.input} aria-label="지원할 팀" value={values.team} onChange={text('team')}>
+                  <option value="">아직 못 정했어요</option>
+                  {showcase.projects.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title}
+                    </option>
+                  ))}
+                </select>
+                <a href="/showcase/" className={styles.teamLink}>
+                  팀별 기획 둘러보기
+                </a>
+              </Field>
               <Field k="memberRoles" error={errors.memberRoles} label="희망 역할" req hint="여러 개 골라도 돼요.">
                 <div className={styles.roleGrid}>
                   {F.memberRoles.map((r) => {

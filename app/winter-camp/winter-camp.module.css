@@ -244,6 +244,15 @@
   text-shadow: 0 1px 4px #050b1f;
 }
 
+.teamLink {
+  align-self: flex-start;
+  padding: 10px 0;
+  font-size: 15px;
+  color: var(--ice) !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .scrollHint {
   position: absolute;
   left: 50%;
