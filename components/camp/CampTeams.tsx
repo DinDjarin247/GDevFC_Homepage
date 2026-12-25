@@ -8,12 +8,15 @@ import styles from '@/app/camp/camp.module.css';
 import Planner from './Planner';
 
 const projects = camp.projects as CampProject[];
-const { labels, roles } = camp;
+const { labels, roles, anyRole } = camp;
+
+/** 역할을 가리지 않는 팀(anyRole)은 어떤 역할을 골라도 걸린다 */
+const wants = (w: { role: string }, role: string) => w.role === role || w.role === anyRole;
 
 /** 역할 고르기 + 팀 카드. 고른 역할을 찾지 않는 팀은 지우지 않고 흐리게만 둔다 (자리가 튀지 않게) */
 export default function CampTeams() {
   const [role, setRole] = useState<string | null>(null);
-  const teamsFor = (r: string) => projects.filter((p) => p.wanted.some((w) => w.role === r)).length;
+  const teamsFor = (r: string) => projects.filter((p) => p.wanted.some((w) => wants(w, r))).length;
 
   return (
     <>
@@ -42,7 +45,7 @@ export default function CampTeams() {
 
       <ul className={styles.grid}>
         {projects.map((p, i) => {
-          const hits = role ? p.wanted.filter((w) => w.role === role) : [];
+          const hits = role ? p.wanted.filter((w) => wants(w, role)) : [];
           const off = role !== null && hits.length === 0;
           return (
             <li key={p.id}>
@@ -77,7 +80,7 @@ export default function CampTeams() {
                     <span className={styles.wantedLabel}>{labels.wanted}</span>
                     <ul>
                       {p.wanted.map((w) => (
-                        <li key={w.name} data-hit={role === w.role || undefined}>
+                        <li key={w.name} data-hit={(role !== null && wants(w, role)) || undefined}>
                           {w.name}
                         </li>
                       ))}

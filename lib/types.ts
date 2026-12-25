@@ -42,7 +42,7 @@ export type CampSection =
       scenes: { name: string; frames: { image: string; text: string }[] }[];
     }
   | { kind: 'progress'; title: string; done: string[]; next: string }
-  | { kind: 'list'; title: string; items: string[] };
+  | { kind: 'list'; title: string; lead?: string; items: string[] };
 
 export type CampProject = {
   /** 주소(/camp/<id>/)와 그림 폴더(public/camp/<id>/)에 쓴다 */
@@ -59,7 +59,7 @@ export type CampProject = {
   facts: { label: string; value: string }[];
   about: string[];
   sections: CampSection[];
-  /** role 은 data/camp.json 의 roles 중 하나 (역할 고르기에 쓰인다) */
+  /** role 은 data/camp.json 의 roles 중 하나, 또는 역할을 안 가리면 anyRole (역할 고르기에 쓰인다) */
   wanted: { role: string; name: string; text: string }[];
   wantedNote: string;
 };

@@ -190,7 +190,7 @@ npm run gen:members
 
 `data/camp.json` 한 곳에서 고칩니다. 그림은 `public/camp/<id>/` 에 둡니다 (`cover.webp` 16:9, 링크 미리보기 `og.jpg` 1200x630).
 
-- 팀 더하기: `projects` 에 한 항목. `planner` 는 기획자 이름, `wanted[].role` 은 `roles` 중 하나여야 역할 고르기에 잡힙니다.
+- 팀 더하기: `projects` 에 한 항목. `planner` 는 기획자 이름, `wanted[].role` 은 `roles` 중 하나여야 역할 고르기에 잡힙니다. 역할을 안 가리는 팀은 `누구나` 로 적으면 모든 역할에 걸립니다.
 - `sections` 는 기획서 특징에 맞춰 골라 쌓습니다: `cards`(그림 카드) · `look`(누를 때마다 바뀌는 장면) ·
   `progress`(끝낸 것과 다음) · `list`. 모양은 `lib/types.ts` 의 `CampSection`.
 - 점검 기록: 점검이 끝나면 `checks` 의 그 회차 `records` 에 `{ "team": "parasite", "text": "한 줄", "image": "/camp/parasite/log-1.webp" }`

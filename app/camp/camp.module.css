@@ -84,7 +84,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, 22%)), 1fr));
   gap: clamp(16px, 1.6vw, 26px);
 }
 
