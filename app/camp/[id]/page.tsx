@@ -131,6 +131,11 @@ export default async function CampProjectPage({ params }: Params) {
               </div>
             ))}
           </dl>
+          {p.plan && (
+            <a className={styles.planLink} href={p.plan.file} target="_blank" rel="noopener">
+              {labels.plan} <span>{p.plan.pages}쪽</span>
+            </a>
+          )}
         </header>
 
         <div className={styles.columns}>

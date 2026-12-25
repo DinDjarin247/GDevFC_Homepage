@@ -59,6 +59,8 @@ export type CampProject = {
   facts: { label: string; value: string }[];
   about: string[];
   sections: CampSection[];
+  /** 원본 기획서 PDF. 누구나 열 수 있으니 개인 연락처가 없는지 보고 올린다. 없으면 null */
+  plan: { file: string; pages: number } | null;
   /** role 은 data/camp.json 의 roles 중 하나, 또는 역할을 안 가리면 anyRole (역할 고르기에 쓰인다) */
   wanted: { role: string; name: string; text: string }[];
   wantedNote: string;

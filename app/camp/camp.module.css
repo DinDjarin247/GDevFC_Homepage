@@ -620,6 +620,29 @@
   color: var(--lime);
 }
 
+/* 원본 기획서 PDF — 새 탭에서 연다 */
+.planLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 12px 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.planLink span {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.planLink:hover {
+  background: var(--accent);
+  color: #111;
+}
+
 /* ---------- 눈을 떼는 장면 ---------- */
 
 .lookStage {

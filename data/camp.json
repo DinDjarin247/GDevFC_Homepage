@@ -31,7 +31,8 @@
     "now": "지금",
     "checks": "점검과 기록",
     "checksLead": "일요일 21시 디스코드에서 팀마다 2주 동안 만든 것을 보여 줍니다. 점검이 끝나면 팀별 기록이 여기에 쌓입니다.",
-    "teamLog": "개발 기록"
+    "teamLog": "개발 기록",
+    "plan": "원본 기획서 PDF 보기"
   },
   "checks": [
     {
@@ -75,6 +76,10 @@
       "accent": "#ff9a3c",
       "cover": "/camp/parasite/cover.webp",
       "coverAlt": "사막 행성에 착륙해 경사로를 내린 우주 함선 파이오니어호",
+      "plan": {
+        "file": "/camp/parasite/plan.pdf",
+        "pages": 1
+      },
       "facts": [
         {
           "label": "장르",
@@ -176,6 +181,10 @@
       "accent": "#62c2bd",
       "cover": "/camp/strange-town/cover.webp",
       "coverAlt": "해 질 녘 101동 앞에서 바다 쪽으로 곧게 뻗은 언덕길",
+      "plan": {
+        "file": "/camp/strange-town/plan.pdf",
+        "pages": 11
+      },
       "facts": [
         {
           "label": "장르",
@@ -413,6 +422,10 @@
       "accent": "#f0705c",
       "cover": "/camp/murim-jogging/cover.webp",
       "coverAlt": "한지 바탕에 먹 글씨로 쓴 무림조깅 제목",
+      "plan": {
+        "file": "/camp/murim-jogging/plan.pdf",
+        "pages": 1
+      },
       "facts": [
         {
           "label": "장르",
@@ -485,6 +498,10 @@
       "accent": "#e9d05a",
       "cover": "/camp/hell/cover.webp",
       "coverAlt": "서류 더미 앞에 앉은 염라대왕과 끝없이 줄 선 죄인들, 가마솥 안에서 웃는 죄인",
+      "plan": {
+        "file": "/camp/hell/plan.pdf",
+        "pages": 12
+      },
       "facts": [
         {
           "label": "장르",
