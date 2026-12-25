@@ -1,0 +1,905 @@
+{
+  "zones": [
+    {
+      "id": "trial",
+      "name": "접수와 재판"
+    },
+    {
+      "id": "punish",
+      "name": "형벌"
+    },
+    {
+      "id": "demon",
+      "name": "악마 섭외"
+    },
+    {
+      "id": "realm",
+      "name": "저승 경영"
+    },
+    {
+      "id": "base",
+      "name": "공통 기반"
+    }
+  ],
+  "systems": [
+    {
+      "id": "queue",
+      "zone": "trial",
+      "name": "영혼 행렬",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "영혼이 감당 못 할 만큼 밀려온다. 게임의 시작이자 압박.",
+      "parts": [
+        {
+          "text": "줄 서는 화면",
+          "done": false
+        },
+        {
+          "text": "영혼이 들어오는 속도",
+          "done": false
+        },
+        {
+          "text": "줄이 넘쳤을 때 벌어지는 일",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "read",
+          "label": "다음 죄인",
+          "core": true
+        }
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "read",
+      "zone": "trial",
+      "name": "죄상과 변명 읽기",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "죄인의 죄상과 뻔뻔한 변명을 읽고 어떤 놈인지 가늠한다.",
+      "parts": [
+        {
+          "text": "죄상 카드",
+          "done": false
+        },
+        {
+          "text": "변명 대사",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "trial",
+          "label": "판단 재료",
+          "core": true
+        }
+      ],
+      "x": 224,
+      "y": 0
+    },
+    {
+      "id": "trial",
+      "zone": "trial",
+      "name": "재판",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "염라가 만든 지옥의 재판. 죄인을 가르고 형벌로 보낸다.",
+      "parts": [
+        {
+          "text": "재판 화면",
+          "done": false
+        },
+        {
+          "text": "판결 고르기",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "punish",
+          "label": "판결",
+          "core": true
+        },
+        {
+          "to": "classify",
+          "label": "어느 칸인지",
+          "core": false
+        }
+      ],
+      "x": 224,
+      "y": 116
+    },
+    {
+      "id": "villain",
+      "zone": "trial",
+      "name": "역대급 악인",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "지옥이 커질수록 웬만한 벌은 비웃는 더 지독한 놈이 온다.",
+      "parts": [
+        {
+          "text": "등장 조건",
+          "done": false
+        },
+        {
+          "text": "악인별 약점",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "queue",
+          "label": "더 지독한 죄인",
+          "core": true
+        }
+      ],
+      "x": 0,
+      "y": 116
+    },
+    {
+      "id": "classify",
+      "zone": "trial",
+      "name": "죄인 분류",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "착한 놈, 나쁜 놈에서 시작해 점점 세분화한다. 완성된 분류표가 곧 완성된 지옥이다.",
+      "parts": [
+        {
+          "text": "첫 분류 두 칸",
+          "done": false
+        },
+        {
+          "text": "칸이 새로 생기는 조건",
+          "done": false
+        },
+        {
+          "text": "분류표 화면",
+          "done": false
+        },
+        {
+          "text": "칸 이름을 플레이어가 짓기",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "auto",
+          "label": "만든 칸을 맡김",
+          "core": false
+        },
+        {
+          "to": "villain",
+          "label": "다음 고비",
+          "core": true
+        }
+      ],
+      "x": 224,
+      "y": 232
+    },
+    {
+      "id": "auto",
+      "zone": "trial",
+      "name": "악마 자동 처리",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "한 번 만든 분류는 담당 악마가 맡는다. 염라는 처음 보는 놈과 말썽 부리는 놈만 직접 다룬다.",
+      "parts": [
+        {
+          "text": "담당 지정",
+          "done": false
+        },
+        {
+          "text": "자동 처리 결과 보고",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 0,
+      "y": 232
+    },
+    {
+      "id": "combo",
+      "zone": "punish",
+      "name": "형벌 조합",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "장소, 도구, 마무리 세 칸을 조합해 벌을 만든다. 정답은 하나가 아니다.",
+      "parts": [
+        {
+          "text": "장소 부품",
+          "done": false
+        },
+        {
+          "text": "도구 부품",
+          "done": false
+        },
+        {
+          "text": "마무리 부품",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "punish",
+          "label": "벌을 고름",
+          "core": true
+        }
+      ],
+      "x": 500,
+      "y": 0
+    },
+    {
+      "id": "craft",
+      "zone": "punish",
+      "name": "형벌 고안",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "\"이 새끼는 이 형벌로는 안 되겠는데?\" 싶을 때 더 심한 형벌을 새로 만든다.",
+      "parts": [
+        {
+          "text": "공방 화면",
+          "done": false
+        },
+        {
+          "text": "새 형벌이 열리는 조건",
+          "done": false
+        },
+        {
+          "text": "고안 연출",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "combo",
+          "label": "새 부품",
+          "core": true
+        },
+        {
+          "to": "classify",
+          "label": "새 분류",
+          "core": false
+        }
+      ],
+      "x": 724,
+      "y": 0
+    },
+    {
+      "id": "weak",
+      "zone": "punish",
+      "name": "약점 조사",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "코웃음 친 죄인이 무엇을 못 참는지 알아낸다.",
+      "parts": [
+        {
+          "text": "단서 찾기",
+          "done": false
+        },
+        {
+          "text": "약점 기록",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "craft",
+          "label": "단서",
+          "core": true
+        }
+      ],
+      "x": 948,
+      "y": 0
+    },
+    {
+      "id": "punish",
+      "zone": "punish",
+      "name": "형벌 집행",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "염라가 벌을 직접 내린다. 30초 시제품으로 가장 먼저 확인할 장면.",
+      "parts": [
+        {
+          "text": "벌 내리는 조작",
+          "done": false
+        },
+        {
+          "text": "형벌 도구 반응",
+          "done": false
+        },
+        {
+          "text": "집행 결과",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "react",
+          "label": "결과",
+          "core": true
+        },
+        {
+          "to": "gore",
+          "label": "보여 주기",
+          "core": false
+        }
+      ],
+      "x": 500,
+      "y": 116
+    },
+    {
+      "id": "react",
+      "zone": "punish",
+      "name": "비명과 코웃음",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "벌이 죄에 맞으면 비명이 터지고, 안 맞으면 죄인이 코웃음을 친다.",
+      "parts": [
+        {
+          "text": "맞는지 판정",
+          "done": false
+        },
+        {
+          "text": "비명 반응",
+          "done": false
+        },
+        {
+          "text": "코웃음 반응과 대사",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "scream",
+          "label": "비명",
+          "core": true
+        },
+        {
+          "to": "weak",
+          "label": "코웃음",
+          "core": true
+        },
+        {
+          "to": "adapt",
+          "label": "같은 벌 반복",
+          "core": false
+        },
+        {
+          "to": "voice",
+          "label": "소리",
+          "core": false
+        }
+      ],
+      "x": 724,
+      "y": 116
+    },
+    {
+      "id": "adapt",
+      "zone": "punish",
+      "name": "죄인 적응",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "같은 벌을 되풀이하면 죄인이 익숙해져 비명이 줄어든다.",
+      "parts": [
+        {
+          "text": "적응 규칙",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "weak",
+          "label": "다시 살피기",
+          "core": false
+        }
+      ],
+      "x": 948,
+      "y": 116
+    },
+    {
+      "id": "gore",
+      "zone": "punish",
+      "name": "만화풍 잔혹 연출",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "발상은 지독하고 화면은 만화 같다. 15세를 목표로 한다.",
+      "parts": [
+        {
+          "text": "표현 기준표",
+          "done": false
+        },
+        {
+          "text": "대표 형벌 한 장면",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 500,
+      "y": 232
+    },
+    {
+      "id": "voice",
+      "zone": "punish",
+      "name": "비명 음색",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "죄와 벌에 따라 비명 소리가 다르다. 길게 치솟는 고음, 낮게 깔리는 신음, 짧게 끊기는 비명.",
+      "parts": [
+        {
+          "text": "음색 세 가지",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 948,
+      "y": 232
+    },
+    {
+      "id": "staff",
+      "zone": "demon",
+      "name": "악마 배치",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "데려온 악마가 저승에서 일한다.",
+      "parts": [
+        {
+          "text": "맡길 일 고르기",
+          "done": false
+        },
+        {
+          "text": "일하는 모습",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "auto",
+          "label": "담당",
+          "core": false
+        }
+      ],
+      "x": 0,
+      "y": 420
+    },
+    {
+      "id": "persuade",
+      "zone": "demon",
+      "name": "설득 대화",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "미연시처럼 선택지로 말을 걸어 마음을 얻는다. 악마마다 통하는 말이 다르다.",
+      "parts": [
+        {
+          "text": "대화 화면",
+          "done": false
+        },
+        {
+          "text": "선택지와 반응",
+          "done": false
+        },
+        {
+          "text": "합류 조건",
+          "done": false
+        },
+        {
+          "text": "실패했을 때",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "staff",
+          "label": "합류",
+          "core": true
+        },
+        {
+          "to": "bond",
+          "label": "마음을 얻음",
+          "core": false
+        }
+      ],
+      "x": 224,
+      "y": 420
+    },
+    {
+      "id": "explore",
+      "zone": "demon",
+      "name": "지옥 탐색",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "숨어서 쉬거나 날뛰는 악마를 염라가 직접 찾아간다.",
+      "parts": [
+        {
+          "text": "찾아갈 장소",
+          "done": false
+        },
+        {
+          "text": "숨은 악마 찾기",
+          "done": false
+        },
+        {
+          "text": "날뛰는 악마 진정시키기",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "persuade",
+          "label": "만남",
+          "core": true
+        }
+      ],
+      "x": 448,
+      "y": 420
+    },
+    {
+      "id": "daily",
+      "zone": "demon",
+      "name": "퇴근 후 일상",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "일을 마친 악마들의 귀여운 일상. 여기서 새 형벌의 실마리도 떠오른다.",
+      "parts": [
+        {
+          "text": "저녁 화면",
+          "done": false
+        },
+        {
+          "text": "일상 이벤트",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "craft",
+          "label": "형벌 아이디어",
+          "core": false
+        }
+      ],
+      "x": 0,
+      "y": 536
+    },
+    {
+      "id": "bond",
+      "zone": "demon",
+      "name": "호감도",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "친해지면 일상과 이야기가 열린다.",
+      "parts": [
+        {
+          "text": "오르는 조건",
+          "done": false
+        },
+        {
+          "text": "단계별 보상",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "daily",
+          "label": "일상이 열림",
+          "core": false
+        }
+      ],
+      "x": 224,
+      "y": 536
+    },
+    {
+      "id": "cast",
+      "zone": "demon",
+      "name": "악마 캐릭터",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "미소녀부터 미시까지, 모두 성인. 후보는 까마귀 배달원, 가마솥 주모, 거울지기, 톱 장인.",
+      "parts": [
+        {
+          "text": "까마귀 배달원",
+          "done": false
+        },
+        {
+          "text": "가마솥 주모",
+          "done": false
+        },
+        {
+          "text": "거울지기",
+          "done": false
+        },
+        {
+          "text": "톱 장인",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "persuade",
+          "label": "등장",
+          "core": false
+        }
+      ],
+      "x": 448,
+      "y": 536
+    },
+    {
+      "id": "scream",
+      "zone": "realm",
+      "name": "비명 자원",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "플레이어의 힘은 죄인들의 비명이다.",
+      "parts": [
+        {
+          "text": "비명 모으기",
+          "done": false
+        },
+        {
+          "text": "비명 쓰는 곳",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "growth",
+          "label": "힘",
+          "core": true
+        }
+      ],
+      "x": 724,
+      "y": 420
+    },
+    {
+      "id": "growth",
+      "zone": "realm",
+      "name": "염라 성장",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "비명을 모아 염라가 강해진다.",
+      "parts": [
+        {
+          "text": "강해지는 항목",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "expand",
+          "label": "힘으로 넓힘",
+          "core": true
+        }
+      ],
+      "x": 948,
+      "y": 420
+    },
+    {
+      "id": "expand",
+      "zone": "realm",
+      "name": "저승 확장",
+      "status": "plan",
+      "decided": true,
+      "owner": "",
+      "descr": "책상 하나, 가마솥 하나뿐인 초라한 저승을 기초부터 넓힌다.",
+      "parts": [
+        {
+          "text": "시설 목록",
+          "done": false
+        },
+        {
+          "text": "짓는 방법",
+          "done": false
+        },
+        {
+          "text": "커지는 모습",
+          "done": false
+        }
+      ],
+      "links": [
+        {
+          "to": "explore",
+          "label": "갈 곳이 열림",
+          "core": true
+        },
+        {
+          "to": "stages",
+          "label": "단계",
+          "core": false
+        }
+      ],
+      "x": 724,
+      "y": 536
+    },
+    {
+      "id": "stages",
+      "zone": "realm",
+      "name": "저승의 네 단계",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "초라한 저승, 동네 관청, 제대로 된 지옥, 완성된 지옥.",
+      "parts": [
+        {
+          "text": "초라한 저승",
+          "done": false
+        },
+        {
+          "text": "동네 관청",
+          "done": false
+        },
+        {
+          "text": "제대로 된 지옥",
+          "done": false
+        },
+        {
+          "text": "완성된 지옥",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 948,
+      "y": 536
+    },
+    {
+      "id": "save",
+      "zone": "base",
+      "name": "저장과 건너뛰기",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "저장 칸 걱정 없이 선택지를 돌려 보고, 본 장면은 넘긴다.",
+      "parts": [
+        {
+          "text": "저장 칸",
+          "done": false
+        },
+        {
+          "text": "건너뛰기",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 0,
+      "y": 724
+    },
+    {
+      "id": "gallery",
+      "zone": "base",
+      "name": "다시 보기",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "본 이벤트와 그림을 언제든 다시 연다.",
+      "parts": [
+        {
+          "text": "이벤트 목록",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 237,
+      "y": 724
+    },
+    {
+      "id": "tutorial",
+      "zone": "base",
+      "name": "하루에 규칙 하나",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "긴 설명 창 대신 놀면서 하나씩 배운다.",
+      "parts": [
+        {
+          "text": "날짜별 규칙 표",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 474,
+      "y": 724
+    },
+    {
+      "id": "ui",
+      "zone": "base",
+      "name": "화면과 글꼴",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "읽기 쉬운 한글과 단순한 화면. 복잡한 수치판은 만들지 않는다.",
+      "parts": [
+        {
+          "text": "글꼴과 크기",
+          "done": false
+        },
+        {
+          "text": "기본 화면 틀",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 711,
+      "y": 724
+    },
+    {
+      "id": "proto",
+      "zone": "base",
+      "name": "30초 시제품",
+      "status": "idea",
+      "decided": false,
+      "owner": "",
+      "descr": "죄인 한 명을 벌주는 장면만 만들어 재미있는지 먼저 확인한다.",
+      "parts": [
+        {
+          "text": "죄상 읽기",
+          "done": false
+        },
+        {
+          "text": "코웃음 듣기",
+          "done": false
+        },
+        {
+          "text": "새 벌로 비명 터뜨리기",
+          "done": false
+        }
+      ],
+      "links": [],
+      "x": 948,
+      "y": 724
+    }
+  ],
+  "notes": [
+    {
+      "system_id": "scream",
+      "kind": "support",
+      "body": "[Claude 제안] 비명을 어디에 쓰는지 정한 것이 아직 없습니다. 쓰는 곳이 하나뿐이면 모으는 재미가 약해집니다."
+    },
+    {
+      "system_id": "growth",
+      "kind": "detail",
+      "body": "[Claude 제안] 염라가 강해지면 무엇이 달라지는지 정해야 합니다."
+    },
+    {
+      "system_id": "trial",
+      "kind": "question",
+      "body": "[Claude 제안] 재판과 분류가 한 화면인지, 따로인지 정해야 합니다."
+    },
+    {
+      "system_id": "queue",
+      "kind": "support",
+      "body": "[Claude 제안] 줄이 넘쳤을 때 벌칙이 있는지에 따라 게임의 긴장감이 달라집니다."
+    },
+    {
+      "system_id": "bond",
+      "kind": "question",
+      "body": "[Claude 제안] 연애를 어디까지 다룰까요? 호감과 일상까지인지, 연인 결말까지인지에 따라 대사량과 등급이 달라집니다."
+    },
+    {
+      "system_id": "cast",
+      "kind": "question",
+      "body": "[Claude 제안] 첫 버전의 악마는 몇 명으로 할까요? 기획안은 네 명을 권합니다."
+    }
+  ]
+}
