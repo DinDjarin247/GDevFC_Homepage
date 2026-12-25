@@ -15,11 +15,11 @@
     {
       "id": "showcase",
       "no": "02",
-      "label": "팀원 모집",
-      "href": "/showcase",
+      "label": "윈터캠프",
+      "href": "/camp",
       "image": null,
       "sprite": "mage",
-      "alt": "마법사 캐릭터 - 윈터캠프 팀원 모집 모드"
+      "alt": "마법사 캐릭터 - 윈터캠프 모드"
     },
     {
       "id": "join",

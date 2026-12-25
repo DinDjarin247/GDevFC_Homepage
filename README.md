@@ -26,7 +26,8 @@ npm run build
 | `/` | 타이틀 | `PRESS START` — 클릭 또는 Enter/Space. 배경에 반짝이는 스타필드 + 우주선 |
 | `/select` | SELECT MODE | 언덕 도시의 계단 광장 — 캐릭터 7명이 각자 장소에서 idle, 클릭/Enter 로 진입 |
 | `/about` | ABOUT | 매니페스토 히어로 · SEASON 1 · HISTORY · ACTIVITIES · CONTACT |
-| `/showcase` | SHOWCASE | 윈터캠프 팀원 모집 카탈로그 — 팀 카드 · 역할 고르기. 팀별 상세는 `/showcase/<id>` (← → 이동, 스와이프) |
+| `/showcase` | SHOWCASE | 프로젝트 슬롯 6칸 (← → 이동, 스와이프) |
+| `/camp` | WINTER CAMP | 윈터캠프 팀 · 일정 · 점검 기록. 팀별 상세는 `/camp/<id>` (← → 이동, 스와이프). 광장 메뉴의 마법사 자리 (예전 쇼케이스) |
 | `/join` | JOIN THE PARTY | RPG 캐릭터 생성 컨셉 지원 폼 (실시간 카드 미리보기) |
 | `/play` | PLAY | "달려라 우왕이" 미니게임 — 교실 탈출 + 횡스크롤 러닝 + 공개 오락실 랭킹 |
 | `/gallery` | GALLERY | 회원 전용 갤러리 — 여러 장 업로드, 목록은 대표사진만, 클릭 시 상세 페이지에서 전체 스크롤 |
@@ -147,7 +148,7 @@ npm run gen:members
 | `data/site.json` | 사이트 타이틀, 태그라인, 상단 시스템 바 문구, 메타 정보 |
 | `data/modes.json` | SELECT MODE 카드 3종 (라벨 · 링크 · 이미지 · 스프라이트) |
 | `data/about.json` | 히어로 문구, SEASON 1 매니페스토, HISTORY, ACTIVITIES, CONTACT |
-| `data/showcase.json` | 윈터캠프 팀 목록 (기획 소개 · 찾는 사람 · 그림 경로) |
+| `data/showcase.json` | 프로젝트 슬롯 목록과 NO DATA 안내 문구 |
 | `data/join.json` | 캐릭터 생성 필드, CLASS/장르 목록, Formspree 엔드포인트, 완료 메시지 |
 | `data/play.json` | 미니게임 인트로 문구, 조작법, 페이즈 설명, 가로모드 안내, 게임오버 문구 |
 
@@ -167,16 +168,34 @@ npm run gen:members
 
 `color` 는 선택 시 카드 테두리 · 아바타 · 장르 칩에 그대로 반영됩니다.
 
-### 쇼케이스에 팀 더하기
+### 프로젝트 슬롯 채우기
 
-`data/showcase.json` 의 `projects` 에 한 항목을 넣고, 그림은 `public/showcase/<id>/` 에 둡니다
-(`cover.webp` 16:9, 링크 미리보기 `og.jpg` 1200x630). 목록 · 상세 페이지 · 신청 폼의 "지원할 팀" 이 함께 늘어납니다.
+`data/showcase.json` 의 슬롯은 기본값이 전부 `null` 이라 **NO DATA** 상태로 표시됩니다.
+값을 채우면 자동으로 실제 프로젝트 카드로 바뀝니다.
 
-- `wanted[].role` 은 같은 파일의 `roles` 중 하나여야 역할 고르기에 잡힙니다.
+```json
+{
+  "id": "slot-01",
+  "title": "프로젝트명",
+  "summary": "한 줄 소개",
+  "genre": "액션 로그라이크",
+  "period": "2025.03 – 2025.08",
+  "image": "/images/project-01.png"
+}
+```
+
+슬롯 개수는 배열 길이를 늘리거나 줄이면 됩니다. 우측 상단 카운터(`01/06`)와 하단 도트가 자동으로 따라갑니다.
+
+### 윈터캠프 팀과 점검 기록
+
+`data/camp.json` 한 곳에서 고칩니다. 그림은 `public/camp/<id>/` 에 둡니다 (`cover.webp` 16:9, 링크 미리보기 `og.jpg` 1200x630).
+
+- 팀 더하기: `projects` 에 한 항목. `planner` 는 기획자 이름, `wanted[].role` 은 `roles` 중 하나여야 역할 고르기에 잡힙니다.
 - `sections` 는 기획서 특징에 맞춰 골라 쌓습니다: `cards`(그림 카드) · `look`(누를 때마다 바뀌는 장면) ·
-  `progress`(끝낸 것과 다음) · `list`. 모양은 `lib/types.ts` 의 `ShowcaseSection`.
-- 지원 버튼은 `/winter-camp/?src=showcase&team=<id>#apply-member` 로 가고, `data/winter-camp.json` 의
-  `deadlines.member` 가 지나면 문의 안내로 바뀝니다. `?now=2026-12-30` 으로 마감 화면을 미리 볼 수 있습니다.
+  `progress`(끝낸 것과 다음) · `list`. 모양은 `lib/types.ts` 의 `CampSection`.
+- 점검 기록: 점검이 끝나면 `checks` 의 그 회차 `records` 에 `{ "team": "parasite", "text": "한 줄", "image": "/camp/parasite/log-1.webp" }`
+  를 넣습니다. 윈터캠프 첫 화면과 그 팀 페이지에 함께 나옵니다.
+- 6단계 일정은 신청 페이지와 같은 `data/winter-camp.json` 의 `schedule` 을 씁니다.
 
 ### 캐릭터 카드 이미지
 
@@ -564,6 +583,7 @@ app/
   select/             SELECT MODE
   about/              ABOUT
   showcase/           SHOWCASE
+  camp/               WINTER CAMP (팀 · 일정 · 점검 기록)
   join/               JOIN THE PARTY
   play/               PLAY 미니게임 (fullBleedBody)
   globals.css         디자인 토큰

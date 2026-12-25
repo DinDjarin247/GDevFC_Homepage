@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { ShowcaseSection } from '@/lib/types';
-import styles from '@/app/showcase/showcase.module.css';
+import type { CampSection } from '@/lib/types';
+import styles from '@/app/camp/camp.module.css';
 
-type Props = { section: Extract<ShowcaseSection, { kind: 'look' }> };
+type Props = { section: Extract<CampSection, { kind: 'look' }> };
 
 /** 눈을 감는 데 걸리는 시간 (ms) — CSS 의 .lid 전환 시간과 같다 */
 const BLINK = 170;

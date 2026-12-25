@@ -2,16 +2,16 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import showcase from '@/data/showcase.json';
-import type { ShowcaseProject } from '@/lib/types';
-import styles from '@/app/showcase/showcase.module.css';
-import ApplyLink from './ApplyLink';
+import camp from '@/data/camp.json';
+import type { CampProject } from '@/lib/types';
+import styles from '@/app/camp/camp.module.css';
+import Planner from './Planner';
 
-const projects = showcase.projects as ShowcaseProject[];
-const { labels, roles } = showcase;
+const projects = camp.projects as CampProject[];
+const { labels, roles } = camp;
 
 /** 역할 고르기 + 팀 카드. 고른 역할을 찾지 않는 팀은 지우지 않고 흐리게만 둔다 (자리가 튀지 않게) */
-export default function ShowcaseCatalog() {
+export default function CampTeams() {
   const [role, setRole] = useState<string | null>(null);
   const teamsFor = (r: string) => projects.filter((p) => p.wanted.some((w) => w.role === r)).length;
 
@@ -47,20 +47,21 @@ export default function ShowcaseCatalog() {
           return (
             <li key={p.id}>
               <Link
-                href={`/showcase/${p.id}`}
+                href={`/camp/${p.id}`}
                 className={`${styles.card} ${off ? styles.cardOff : ''}`}
                 style={{ ['--accent' as string]: p.accent }}
               >
                 <div className={styles.cover}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.cover} alt={p.coverAlt} />
-                  <span className={styles.slotNo}>SLOT {String(i + 1).padStart(2, '0')}</span>
+                  <span className={styles.slotNo}>TEAM {String(i + 1).padStart(2, '0')}</span>
                 </div>
                 <div className={styles.cardBody}>
                   <h3 className={styles.cardTitle}>
                     {p.title}
                     {p.titleNote && <small>{p.titleNote}</small>}
                   </h3>
+                  <Planner name={p.planner} />
                   <p className={styles.cardHook}>{p.hook}</p>
                   <dl className={styles.cardFacts}>
                     {p.facts
@@ -95,10 +96,7 @@ export default function ShowcaseCatalog() {
         })}
       </ul>
 
-      <div className={styles.undecided}>
-        <p>{labels.undecided}</p>
-        <ApplyLink label={labels.undecidedCta} quiet />
-      </div>
+      <p className={styles.contact}>{labels.contact}</p>
     </>
   );
 }

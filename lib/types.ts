@@ -14,8 +14,18 @@ export type Mode = {
   locked?: boolean;
 };
 
-/** 쇼케이스 상세의 구획 — 기획서마다 특징이 달라서 필요한 종류만 골라 쌓는다 */
-export type ShowcaseSection =
+export type ShowcaseSlot = {
+  id: string;
+  /** null 이면 NO DATA 슬롯으로 렌더링된다. */
+  title: string | null;
+  summary: string | null;
+  genre: string | null;
+  period: string | null;
+  image: string | null;
+};
+
+/** 윈터캠프 팀 상세의 구획 — 기획서마다 특징이 달라서 필요한 종류만 골라 쌓는다 */
+export type CampSection =
   | {
       kind: 'cards';
       title: string;
@@ -34,11 +44,13 @@ export type ShowcaseSection =
   | { kind: 'progress'; title: string; done: string[]; next: string }
   | { kind: 'list'; title: string; items: string[] };
 
-export type ShowcaseProject = {
-  /** 주소(/showcase/<id>/)와 그림 폴더(public/showcase/<id>/)에 쓴다 */
+export type CampProject = {
+  /** 주소(/camp/<id>/)와 그림 폴더(public/camp/<id>/)에 쓴다 */
   id: string;
   title: string;
   titleNote: string | null;
+  /** 기획자(팀장) 이름. 아직 모르면 null */
+  planner: string | null;
   hook: string;
   /** 팀 색 (#rrggbb) */
   accent: string;
@@ -46,10 +58,20 @@ export type ShowcaseProject = {
   coverAlt: string;
   facts: { label: string; value: string }[];
   about: string[];
-  sections: ShowcaseSection[];
-  /** role 은 data/showcase.json 의 roles 중 하나 (역할 고르기에 쓰인다) */
+  sections: CampSection[];
+  /** role 은 data/camp.json 의 roles 중 하나 (역할 고르기에 쓰인다) */
   wanted: { role: string; name: string; text: string }[];
   wantedNote: string;
+};
+
+/** 2주 점검 한 번. 점검이 끝나면 records 에 팀별 한 줄을 넣는다 */
+export type CampCheck = {
+  no: number;
+  /** YYYY-MM-DD */
+  date: string;
+  focus: string;
+  /** team 은 CampProject 의 id, image 는 public 아래 경로 (없으면 생략) */
+  records: { team: string; text: string; image?: string }[];
 };
 
 export type JoinField = {

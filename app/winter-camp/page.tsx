@@ -5,7 +5,6 @@ import Link from 'next/link';
 import CampForm from '@/components/winter/CampForm';
 import CampSchedule from '@/components/winter/CampSchedule';
 import SnowCanvas from '@/components/winter/SnowCanvas';
-import showcase from '@/data/showcase.json';
 import camp from '@/data/winter-camp.json';
 import styles from './winter-camp.module.css';
 
@@ -103,8 +102,8 @@ export default function WinterCampPage() {
                   : `팀원 ~${dueLabel(camp.deadlines.member)} · 마케팅 ~${dueLabel(camp.deadlines.marketing)}`}
               </span>
             </div>
-            <Link href="/showcase" className={styles.teamLink}>
-              팀원을 찾는 게임 {showcase.projects.length}개 둘러보기
+            <Link href="/camp" className={styles.teamLink}>
+              팀별 기획 보기
             </Link>
           </div>
           <a href="#schedule" className={styles.scrollHint} aria-label="일정 보기">

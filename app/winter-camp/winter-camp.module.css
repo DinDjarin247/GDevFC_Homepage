@@ -245,7 +245,6 @@
 }
 
 .teamLink {
-  align-self: flex-start;
   padding: 10px 0;
   font-size: 15px;
   color: var(--ice) !important;
