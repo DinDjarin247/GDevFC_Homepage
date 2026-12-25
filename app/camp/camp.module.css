@@ -522,6 +522,11 @@
   gap: 22px 16px;
 }
 
+/* 그림이 홀수면 마지막 하나를 두 칸 너비로 */
+.shots li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .shots img {
   display: block;
   width: 100%;
