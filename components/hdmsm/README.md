@@ -24,6 +24,7 @@ SQL 을 실행하기 전에는 그 브라우저에만 저장되는 연습용으�
 | `components/hdmsm/ZoneHome.tsx` | 첫 화면: 구역 카드 |
 | `components/hdmsm/SystemMap.tsx` | 지도: 밀기, 확대, 배치 옮기기, 연결선 |
 | `components/hdmsm/SystemDetail.tsx` · `NoteItem.tsx` | 시스템 하나의 내용, 의견과 안건 |
+| `components/hdmsm/UpdatePanel.tsx` · `lib/hdmsm/tidy.ts` | <업데이트>: Claude 의 정리와 되돌리기. 바탕화면 앱(`tools/hdmsm-app`)에서만 켜집니다 |
 | `lib/hdmsm/model.ts` | 자료 모양, 상태와 의견 종류, "디테일 부족" 기준 |
 | `lib/hdmsm/supabaseStore.ts` | 읽기, 쓰기, 실시간 |
 | `data/hdmsm.json` | 구역(이름, 소개, 그림)과 첫 지도. 지도를 깐 뒤에는 구역만 여기서 읽습니다 |

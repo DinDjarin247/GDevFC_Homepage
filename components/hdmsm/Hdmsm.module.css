@@ -186,6 +186,10 @@
 .mode button {
   font-weight: 700;
 }
+.root .notice button {
+  margin-left: -14px;
+  font-weight: 700;
+}
 .root .notice {
   flex: none;
   padding: 6px 20px;

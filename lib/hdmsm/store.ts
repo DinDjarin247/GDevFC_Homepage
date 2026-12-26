@@ -1,3 +1,4 @@
+import type { TidyLog } from './tidy';
 import { SEED_NOTES, SEED_SYSTEMS, type BoardData, type GameSystem, type Me, type Note, type NoteKind, type View } from './model';
 
 export type LinkState = 'connecting' | 'live' | 'offline';
@@ -9,7 +10,7 @@ export type MeetHandlers = {
   onLead: (lead: Lead) => void;
 };
 
-/** 화면은 이 모양만 안다. 동아리 홈페이지는 Supabase, 미리보기는 브라우저 저장소를 쓴다 */
+/** 화면은 이 모양만 안다. 동아리 홈페이지는 Supabase, 바탕화면 앱은 아티팩트 저장소(tools/hdmsm-app), 연습용은 브라우저를 쓴다 */
 export type Store = {
   /** 켜지 않은 저장소를 대신하는 연습용인지 */
   local: boolean;
@@ -23,6 +24,11 @@ export type Store = {
   addNote: (note: { system_id: string; kind: NoteKind; body: string }, me: Me) => Promise<void>;
   closeNote: (id: string, conclusion: string | null, closed: boolean) => Promise<void>;
   removeNote: (id: string) => Promise<void>;
+  /** <업데이트>: Claude 가 지도를 정리하고 안건을 뽑는다. 부를 수 없는 곳에는 없다 */
+  tidy?: {
+    run: (me: Me, signal: AbortSignal) => Promise<void>;
+    undo: (log: TidyLog, me: Me) => Promise<void>;
+  };
 };
 
 const KEY = 'hdmsm-local-v1';

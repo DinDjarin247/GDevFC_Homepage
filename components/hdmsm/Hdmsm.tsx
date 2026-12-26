@@ -18,6 +18,7 @@ import type { Lead, LinkState, Store } from '@/lib/hdmsm/store';
 import NoteItem from './NoteItem';
 import SystemDetail from './SystemDetail';
 import SystemMap from './SystemMap';
+import UpdatePanel from './UpdatePanel';
 import ZoneHome from './ZoneHome';
 import styles from './Hdmsm.module.css';
 
@@ -34,6 +35,17 @@ const GAPS: { id: Lens; label: string }[] = [
   { id: 'unowned', label: '담당 없음' },
 ];
 
+const DRAWER_TITLES = { find: '찾기', agenda: '회의 안건', update: '업데이트' };
+
+/** 부르지 못한 까닭 가운데 사람이 할 일이 있는 것만 나눠 알린다 */
+function tidyMessage(e: unknown) {
+  const code = (e as { code?: string } | null)?.code;
+  if (code === 'not_granted') return 'Claude 사용을 허락해야 정리할 수 있습니다. 창을 새로 열고 다시 눌러 주세요.';
+  if (code === 'rate_limited') return 'Claude 사용량을 다 썼거나 너무 자주 불렀습니다. 잠시 뒤에 다시 눌러 주세요.';
+  if (code === 'session_expired') return 'Claude 에 다시 로그인해 주세요.';
+  return '정리를 끝내지 못했습니다. 다시 눌러 주세요.';
+}
+
 const newId = () => `s-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export default function Hdmsm({ store, me, notice }: Props) {
@@ -45,10 +57,12 @@ export default function Hdmsm({ store, me, notice }: Props) {
   const [lens, setLens] = useState<Lens | null>(null);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('home');
-  const [drawer, setDrawer] = useState<'find' | 'agenda' | null>(null);
+  const [drawer, setDrawer] = useState<'find' | 'agenda' | 'update' | null>(null);
   const [editing, setEditing] = useState(false);
   const [menu, setMenu] = useState(false);
   const [arranging, setArranging] = useState(false);
+  const [tidying, setTidying] = useState<AbortController | null>(null);
+  const [tidyError, setTidyError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [people, setPeople] = useState<string[]>([]);
   const [lead, setLead] = useState<Lead | null>(null);
@@ -289,6 +303,24 @@ export default function Hdmsm({ store, me, notice }: Props) {
     if (ids.length) go(ids[(ids.indexOf(selected ?? '') + 1) % ids.length]);
   };
 
+  const tidy = store.tidy;
+  const update = async () => {
+    if (!tidy) return;
+    pick(null);
+    setDrawer('update');
+    if (tidying) return;
+    const job = new AbortController();
+    setTidying(job);
+    setTidyError(null);
+    try {
+      await tidy.run(me, job.signal);
+    } catch (e) {
+      if (!job.signal.aborted) setTidyError(tidyMessage(e));
+    }
+    setTidying(null);
+    await reload();
+  };
+
   const chip = (id: Lens, label: string) => (
     <button
       key={id}
@@ -351,12 +383,21 @@ export default function Hdmsm({ store, me, notice }: Props) {
           <button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)}>
             더보기
           </button>
+          {tidy && (
+            <button type="button" className={styles.primary} onClick={() => void update()}>
+              {tidying ? '정리하는 중' : '업데이트'}
+            </button>
+          )}
         </div>
         {menu && (
           <>
             <div className={styles.veil} onClick={() => setMenu(false)} />
             <div className={styles.menu}>
               {menuItem('시스템 추가', () => void add())}
+              {data.update && menuItem('지난 업데이트 보기', () => {
+                pick(null);
+                setDrawer('update');
+              })}
               {view !== 'all' && menuItem('전체 연결도 보기', () => show('all'))}
               {!arranging &&
                 menuItem('배치 옮기기', () => {
@@ -480,12 +521,22 @@ export default function Hdmsm({ store, me, notice }: Props) {
         ) : drawer ? (
           <aside className={styles.panel}>
             <div className={styles.panelHead}>
-              <h2>{drawer === 'find' ? '찾기' : '회의 안건'}</h2>
+              <h2>{DRAWER_TITLES[drawer]}</h2>
               <button type="button" onClick={() => setDrawer(null)}>
                 접기
               </button>
             </div>
-            {drawer === 'find' ? (
+            {drawer === 'update' ? (
+              <UpdatePanel
+                log={data.update ?? null}
+                systems={systems}
+                running={!!tidying}
+                error={tidyError}
+                onStop={() => tidying?.abort()}
+                onOpen={go}
+                onUndo={(log) => run(() => tidy!.undo(log, me))}
+              />
+            ) : drawer === 'find' ? (
               <div className={styles.list}>
                 <input
                   id="hdmsm-search"
