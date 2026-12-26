@@ -6,6 +6,7 @@ import {
   FIELDS,
   GRADES,
   KINDS,
+  MATERIAL_TYPES,
   changed,
   withEdits,
   type Combo,
@@ -15,6 +16,7 @@ import {
   type LedgerKind,
   type LedgerPatch,
   type LedgerStore,
+  type Material,
   type Sinner,
 } from '@/lib/hdsms/ledger';
 import base from './Hdsms.module.css';
@@ -23,11 +25,25 @@ import styles from './Ledger.module.css';
 type Props = { store: LedgerStore; onHome: () => void };
 type Spot = { kind: LedgerKind; n: number };
 /** demon: 이 악마가 들어간 것만 */
-type Filter = { query: string; grade: Grade | ''; group: string; demon: number | null };
+/** grade: 시설 재료에서는 등급 대신 종류(시설, 특징, 일꾼) */
+type Filter = { query: string; grade: string; group: string; demon: number | null };
 
 const PAGE = 60;
 const NO_FILTER: Filter = { query: '', grade: '', group: '', demon: null };
-const GROUP_LABEL: Record<LedgerKind, string> = { demons: '모든 갈래', combos: '모든 원리', sinners: '모든 죄목' };
+const GROUP_LABEL: Record<LedgerKind, string> = { demons: '모든 갈래', combos: '모든 원리', sinners: '모든 죄목', materials: '모든 기능' };
+const GRADE_LABEL: Record<LedgerKind, string> = {
+  demons: '모든 등급',
+  combos: '모든 등급',
+  sinners: '모든 형벌 등급',
+  materials: '모든 종류',
+};
+const HINT: Record<LedgerKind, string> = {
+  demons: '이름, 고통, 장면',
+  combos: '이름, 고통, 장면',
+  sinners: '이름, 죄명, 사연',
+  materials: '이름, 하는 일, 배경지식',
+};
+type Row = { n: number; grade?: Grade; type?: string; title: string; sub: string; side: string };
 
 function Mark({ grade }: { grade: Grade }) {
   return (
@@ -73,10 +89,13 @@ export default function Ledger({ store, onHome }: Props) {
         demons: new Map(data.demons.map((x) => [x.n, x])),
         combos: new Map(data.combos.map((x) => [x.n, x])),
         sinners: new Map(data.sinners.map((x) => [x.n, x])),
+        materials: new Map(data.materials.map((x) => [x.n, x])),
       },
     [data]
   );
   const spot = trail[trail.length - 1] as Spot | undefined;
+  /** 시설 재료는 한꺼번에 쏟지 않고 필요한 기능부터 고르게 한다 */
+  const choosing = kind === 'materials' && !filter.query.trim() && !filter.grade && !filter.group;
 
   const open = (next: Spot) => {
     setTrail((t) => [...t, next]);
@@ -116,13 +135,14 @@ export default function Ledger({ store, onHome }: Props) {
       if (e.key !== 'Escape' || (e.target as Element).closest('input, textarea, select')) return;
       if (draft) setDraft(null);
       else if (spot) close();
+      else if (kind === 'materials' && !choosing) setFilter(NO_FILTER);
       else onHome();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [draft, spot, onHome]);
+  }, [draft, spot, kind, choosing, onHome]);
 
-  const rows = useMemo(() => {
+  const rows = useMemo((): Row[] => {
     if (!data || !maps) return [];
     const words = filter.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const has = (...texts: string[]) => {
@@ -130,7 +150,7 @@ export default function Ledger({ store, onHome }: Props) {
       return words.every((w) => all.includes(w));
     };
     const demon = (n: number) => maps.demons.get(n)!;
-    const fits = (grade: Grade, group: string) =>
+    const fits = (grade: string, group: string) =>
       (!filter.grade || filter.grade === grade) && (!filter.group || filter.group === group);
 
     if (kind === 'demons') {
@@ -144,6 +164,13 @@ export default function Ledger({ store, onHome }: Props) {
         .map((c) => ({ c, team: c.team.map((n) => demon(n).name).join(' · ') }))
         .filter(({ c, team }) => has(c.name, c.scene, team, ...c.team.map((n) => demon(n).pain)))
         .map(({ c, team }) => ({ n: c.n, grade: c.grade, title: c.name, sub: team, side: data.principles[c.rule] }));
+    }
+    if (kind === 'materials') {
+      const useName = new Map(data.uses.map((u) => [u.id, u.name]));
+      return data.materials
+        .filter((m) => fits(m.type, m.use))
+        .filter((m) => has(m.name, m.does, m.how, m.trouble, m.spot, m.twist, m.lore, m.culture, m.memo))
+        .map((m) => ({ n: m.n, type: m.type, title: m.name, sub: m.does, side: filter.group ? '' : useName.get(m.use)! }));
     }
     return data.sinners
       .map((s) => ({ s, grade: maps.combos.get(s.combo)!.grade }))
@@ -174,7 +201,9 @@ export default function Ledger({ store, onHome }: Props) {
       ? [...new Set(data.demons.map((d) => d.kind))].map((k) => [k, k])
       : kind === 'combos'
         ? Object.entries(data.principles)
-        : data.sins.map((name, i) => [String(i + 1), name]);
+        : kind === 'materials'
+          ? data.uses.map((u) => [u.id, u.name])
+          : data.sins.map((name, i) => [String(i + 1), name]);
 
   const demonLink = (n: number) => {
     const d = maps.demons.get(n)!;
@@ -343,6 +372,60 @@ export default function Ledger({ store, onHome }: Props) {
     </>
   );
 
+  const materialView = (m: Material) => (
+    <>
+      <header>
+        <p className={styles.kicker}>
+          {m.type} 재료 {m.n}번, {data.uses.find((u) => u.id === m.use)!.name}
+        </p>
+        <h2>{m.name}</h2>
+        <p className={styles.lead}>{m.does}</p>
+      </header>
+      {m.memo && (
+        <Part title="내 메모">
+          <p className={styles.memo}>{m.memo}</p>
+        </Part>
+      )}
+      <Part title="돌아가는 법">
+        <p>{m.how}</p>
+      </Part>
+      <Part title="플레이어가 고민할 것">
+        <p>{m.choice}</p>
+      </Part>
+      <Part title="생길 수 있는 말썽">
+        <p>{m.trouble}</p>
+      </Part>
+      <Part title="비틀어 보기">
+        <p>{m.twist}</p>
+      </Part>
+      <Part title="놓을 자리">
+        <p>{m.spot}</p>
+      </Part>
+      <Part title="함께 쓰면 좋은 재료">
+        {m.near.map((n) => {
+          const x = maps.materials.get(n)!;
+          return (
+            <button key={n} type="button" className={styles.link} onClick={() => open({ kind: 'materials', n })}>
+              <span>
+                {x.name}
+                <small>{x.does}</small>
+              </span>
+            </button>
+          );
+        })}
+      </Part>
+      <Part title={`배경지식, ${m.culture}`}>
+        <p>{m.lore}</p>
+        <p className={styles.source}>
+          더 읽기:{' '}
+          <a href={m.url} target="_blank" rel="noreferrer">
+            {m.basis}
+          </a>
+        </p>
+      </Part>
+    </>
+  );
+
   const item = spot && maps[spot.kind].get(spot.n);
   const original = spot && raw[spot.kind].find((x) => x.n === spot.n);
   const edited = spot && raw.edits[spot.kind][spot.n];
@@ -385,19 +468,19 @@ export default function Ledger({ store, onHome }: Props) {
               id="ledger-search"
               type="search"
               value={filter.query}
-              placeholder={kind === 'sinners' ? '이름, 죄명, 사연' : '이름, 고통, 장면'}
+              placeholder={HINT[kind]}
               aria-label="장부에서 찾기"
               onChange={(e) => narrow({ query: e.target.value })}
             />
             <select
-              aria-label="등급"
+              aria-label={kind === 'materials' ? '종류' : '등급'}
               value={filter.grade}
-              onChange={(e) => narrow({ grade: e.target.value as Grade | '' })}
+              onChange={(e) => narrow({ grade: e.target.value })}
             >
-              <option value="">{kind === 'sinners' ? '모든 형벌 등급' : '모든 등급'}</option>
-              {GRADES.map((g) => (
+              <option value="">{GRADE_LABEL[kind]}</option>
+              {(kind === 'materials' ? MATERIAL_TYPES : GRADES).map((g) => (
                 <option key={g} value={g}>
-                  {g} 등급
+                  {kind === 'materials' ? g : `${g} 등급`}
                 </option>
               ))}
             </select>
@@ -410,6 +493,14 @@ export default function Ledger({ store, onHome }: Props) {
               ))}
             </select>
           </div>
+          {kind === 'materials' && filter.group && (
+            <p className={styles.only}>
+              {data.uses.find((u) => u.id === filter.group)!.when}
+              <button type="button" onClick={() => list('materials')}>
+                다른 기능 고르기
+              </button>
+            </p>
+          )}
           {filter.demon && (
             <p className={styles.only}>
               {maps.demons.get(filter.demon)!.name}, {kind === 'combos' ? '함께하는 조합' : '유독 아파하는 죄인'}
@@ -419,7 +510,22 @@ export default function Ledger({ store, onHome }: Props) {
             </p>
           )}
         </div>
-        {rows.length ? (
+        {choosing && data.materials.length ? (
+          <>
+            <p className={styles.ask}>어떤 기능이 필요한가요?</p>
+            <ul className={`${styles.rows} ${styles.uses}`}>
+              {data.uses.map((u) => (
+                <li key={u.id}>
+                  <button type="button" onClick={() => narrow({ group: u.id })}>
+                    <strong>{u.name}</strong>
+                    <span>{u.when}</span>
+                    <small>{data.materials.filter((m) => m.use === u.id).length}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : rows.length ? (
           <ul className={styles.rows}>
             {rows.slice(0, count).map((r) => (
               <li key={r.n}>
@@ -431,7 +537,7 @@ export default function Ledger({ store, onHome }: Props) {
                     open({ kind, n: r.n });
                   }}
                 >
-                  <Mark grade={r.grade} />
+                  {r.grade ? <Mark grade={r.grade} /> : <small className={styles.type}>{r.type}</small>}
                   <strong>{r.title}</strong>
                   <span>{r.sub}</span>
                   <small>{r.side}</small>
@@ -442,7 +548,7 @@ export default function Ledger({ store, onHome }: Props) {
         ) : (
           <p className={styles.none}>맞는 것이 없습니다.</p>
         )}
-        {rows.length > count && (
+        {!choosing && rows.length > count && (
           <button type="button" className={styles.next} onClick={() => setCount(count + PAGE)}>
             더 보기 ({(rows.length - count).toLocaleString('ko')} 남음)
           </button>
@@ -500,7 +606,9 @@ export default function Ledger({ store, onHome }: Props) {
                 ? demonView(item as Demon)
                 : spot.kind === 'combos'
                   ? comboView(item as Combo)
-                  : sinnerView(item as Sinner)}
+                  : spot.kind === 'sinners'
+                    ? sinnerView(item as Sinner)
+                    : materialView(item as Material)}
             </article>
           )}
         </aside>
