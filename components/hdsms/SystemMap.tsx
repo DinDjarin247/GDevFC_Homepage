@@ -10,8 +10,8 @@ import {
   zoneBox,
   type GameSystem,
   type Note,
-} from '@/lib/hdmsm/model';
-import styles from './Hdmsm.module.css';
+} from '@/lib/hdsms/model';
+import styles from './Hdsms.module.css';
 
 type Camera = { x: number; y: number; k: number };
 type Props = {
@@ -295,7 +295,7 @@ export default function SystemMap({
               {(['thin', 'core', 'near'] as const).map((m) => (
                 <marker
                   key={m}
-                  id={`hdmsm-${m}`}
+                  id={`hdsms-${m}`}
                   viewBox="0 0 10 10"
                   refX="7"
                   refY="5"
@@ -312,7 +312,7 @@ export default function SystemMap({
               <path
                 key={e.key}
                 d={e.d}
-                markerEnd={`url(#hdmsm-${e.near ? 'near' : e.core ? 'core' : 'thin'})`}
+                markerEnd={`url(#hdsms-${e.near ? 'near' : e.core ? 'core' : 'thin'})`}
                 className={`${styles.edge} ${e.core ? styles.core : ''} ${e.near ? styles.near : ''} ${
                   e.off && !e.near ? styles.off : ''
                 }`}

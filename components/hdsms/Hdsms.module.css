@@ -1,4 +1,4 @@
-/* H.DMSM — 결재 서류 같은 종이 바탕. 큰 묶음 → 묶음 안 → 시스템 하나로 한 겹씩 펼친다.
+/* H.DSMS — 결재 서류 같은 종이 바탕. 큰 묶음 → 묶음 안 → 시스템 하나로 한 겹씩 펼친다.
    색은 상태를 나타내는 작은 점과 막대에만 쓴다: 구상(빈 점) → 기획 중(이끼) → 개발 중(불) → 완성(붉은 도장) */
 .root,
 .center {
@@ -610,6 +610,17 @@
   color: var(--soft);
   font-size: 14px;
   text-align: right;
+}
+.list a {
+  color: inherit;
+  font-weight: 700;
+}
+.center textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 16px;
 }
 .empty {
   color: var(--soft);

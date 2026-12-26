@@ -1,26 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { kindLabel, type Me, type Note } from '@/lib/hdmsm/model';
-import styles from './Hdmsm.module.css';
+import { kindLabel, type Note } from '@/lib/hdsms/model';
+import styles from './Hdsms.module.css';
 
 type Props = {
   note: Note;
-  me: Me;
   /** 안건 목록에서는 어느 시스템 이야기인지 함께 보여 준다 */
   systemName?: string;
   onOpen?: () => void;
-  onClose: (id: string, conclusion: string | null, closed: boolean) => void;
-  onRemove: (id: string) => void;
+  /** 보기만 하는 곳에는 없다 */
+  onClose?: (id: string, conclusion: string | null, closed: boolean) => void;
+  onRemove?: (id: string) => void;
 };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
 
-export default function NoteItem({ note: n, me, systemName, onOpen, onClose, onRemove }: Props) {
+export default function NoteItem({ note: n, systemName, onOpen, onClose, onRemove }: Props) {
   const [closing, setClosing] = useState(false);
   const [text, setText] = useState('');
   const agenda = n.kind !== 'opinion';
-  const mine = me.admin || n.author_id === me.id;
 
   return (
     <li className={`${styles.note} ${n.closed_at ? styles.noteClosed : ''}`}>
@@ -38,7 +37,7 @@ export default function NoteItem({ note: n, me, systemName, onOpen, onClose, onR
           <strong>결론</strong> {n.conclusion || '적지 않음'}
         </p>
       )}
-      {closing ? (
+      {closing && onClose ? (
         <form
           className={styles.inline}
           onSubmit={(e) => {
@@ -49,7 +48,7 @@ export default function NoteItem({ note: n, me, systemName, onOpen, onClose, onR
           }}
         >
           <input
-            id={`hdmsm-close-${n.id}`}
+            id={`hdsms-close-${n.id}`}
             type="text"
             autoFocus
             value={text}
@@ -63,19 +62,20 @@ export default function NoteItem({ note: n, me, systemName, onOpen, onClose, onR
       ) : (
         <p className={styles.noteFoot}>
           <span>
-            {n.author_name}, {day(n.created_at)}
+            {n.author_name && `${n.author_name}, `}
+            {day(n.created_at)}
           </span>
-          {agenda && !n.closed_at && (
+          {onClose && agenda && !n.closed_at && (
             <button type="button" onClick={() => setClosing(true)}>
               결론 적고 닫기
             </button>
           )}
-          {n.closed_at && (
+          {onClose && n.closed_at && (
             <button type="button" onClick={() => onClose(n.id, n.conclusion, false)}>
               다시 열기
             </button>
           )}
-          {mine && (
+          {onRemove && (
             <button type="button" onClick={() => onRemove(n.id)}>
               삭제
             </button>

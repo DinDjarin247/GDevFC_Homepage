@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import Hdmsm from '@/components/hdmsm/Hdmsm';
-import type { Me } from '@/lib/hdmsm/model';
-import { createLocalStore, type Store } from '@/lib/hdmsm/store';
+import Hdsms from '@/components/hdsms/Hdsms';
+import type { Store } from '@/lib/hdsms/store';
 import type { Desktop } from './claude';
 import { createDbStore } from './dbStore';
 
@@ -38,7 +37,7 @@ function Install({ desktop }: { desktop: Desktop | null }) {
     const next = await (open ? desktop.install.open?.() : desktop.install.request())?.catch(() => 'failed');
     if (next === 'installed') setState(next);
   };
-  if (open && !desktop.install.open) return <>설치한 H.DMSM 앱에서도 같은 지도가 열립니다.</>;
+  if (open && !desktop.install.open) return <>설치한 H.DSMS 앱에서도 같은 지도가 열립니다.</>;
   return (
     <button type="button" onClick={() => void act()}>
       {open ? '설치한 앱으로 열기' : '바탕화면 앱으로 설치'}
@@ -46,33 +45,17 @@ function Install({ desktop }: { desktop: Desktop | null }) {
   );
 }
 
-type Opened = { store: Store; me: Me; desktop: Desktop | null; warning: string | null };
+type Opened = { store: Store | null; desktop: Desktop | null };
 
 async function open(): Promise<Opened> {
   const claude = window.claude;
-  const alone = (desktop: Desktop | null): Opened => ({
-    store: createLocalStore(),
-    me: { id: 'me', name: '나', admin: true },
-    desktop,
-    warning: '공동 저장소에 연결되지 않아, 지금 고친 내용은 이 기기에만 남습니다.',
-  });
-  if (!claude) return alone(null);
-  const [db, user, room, sample, desktop] = await Promise.all([
+  if (!claude) return { store: null, desktop: null };
+  const [db, sample, desktop] = await Promise.all([
     claude.use('db'),
-    claude.use('user'),
-    claude.use('room'),
     claude.use('sample'),
     claude.use('desktop'),
   ]);
-  if (!db) return alone(desktop);
-  const viewer = await user?.me();
-  const readOnly = (await user?.can('data.write')) === false;
-  return {
-    store: createDbStore(db, user, room, readOnly ? null : sample),
-    me: { id: viewer?.id ?? 'me', name: viewer?.name || '나', admin: viewer?.canEdit ?? false },
-    desktop,
-    warning: readOnly ? '보기 권한만 있어 고친 내용이 저장되지 않습니다.' : null,
-  };
+  return { store: db && createDbStore(db, sample), desktop };
 }
 
 function App() {
@@ -84,14 +67,13 @@ function App() {
     const dock = opened?.desktop?.app?.dock;
     if (dock) void drawIcon().then((png) => dock.setIcon(png)).catch(console.error);
   }, [opened]);
-  const notice = useMemo(() => {
-    if (!opened) return null;
-    if (opened.warning) return opened.warning;
-    return opened.desktop && !opened.desktop.app ? <Install desktop={opened.desktop} /> : null;
-  }, [opened]);
 
   if (!opened) return <p className="opening">지도를 펼치는 중입니다.</p>;
-  return <Hdmsm store={opened.store} me={opened.me} notice={notice} />;
+  if (!opened.store) {
+    return <p className="opening">저장소에 연결하지 못했습니다. Claude 에 로그인하고 다시 열어 주세요.</p>;
+  }
+  const { store, desktop } = opened;
+  return <Hdsms store={store} notice={desktop && !desktop.app ? <Install desktop={desktop} /> : null} />;
 }
 
 createRoot(document.getElementById('app')!).render(<App />);

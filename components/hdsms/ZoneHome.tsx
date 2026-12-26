@@ -1,8 +1,8 @@
 'use client';
 
 import { Fragment } from 'react';
-import { STATUSES, ZONES, isAgenda, type GameSystem, type Note, type Zone } from '@/lib/hdmsm/model';
-import styles from './Hdmsm.module.css';
+import { STATUSES, ZONES, isAgenda, type GameSystem, type Note, type Zone } from '@/lib/hdsms/model';
+import styles from './Hdsms.module.css';
 
 type Props = {
   systems: GameSystem[];

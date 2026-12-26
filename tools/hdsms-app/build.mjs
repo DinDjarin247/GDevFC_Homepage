@@ -1,6 +1,6 @@
-// H.DMSM 앱을 HTML 한 장으로 묶는다.
+// H.DSMS 앱을 HTML 한 장으로 묶는다.
 //   npm install --no-save esbuild
-//   node tools/hdmsm-app/build.mjs <내보낼 파일>
+//   node tools/hdsms-app/build.mjs <내보낼 파일>
 import { build } from 'esbuild';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
-const target = resolve(process.argv[2] ?? resolve(root, 'out/hdmsm-app.html'));
+const target = resolve(process.argv[2] ?? resolve(root, 'out/hdsms-app.html'));
 
 const { outputFiles } = await build({
   entryPoints: [resolve(here, 'main.tsx')],

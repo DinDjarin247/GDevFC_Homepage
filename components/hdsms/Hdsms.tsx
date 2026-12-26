@@ -11,21 +11,20 @@ import {
   type BoardData,
   type GameSystem,
   type Lens,
-  type Me,
   type View,
-} from '@/lib/hdmsm/model';
-import type { Lead, LinkState, Store } from '@/lib/hdmsm/store';
+} from '@/lib/hdsms/model';
+import type { Store } from '@/lib/hdsms/store';
 import NoteItem from './NoteItem';
+import { ReceivePanel, SendPanel } from './SendPanel';
 import SystemDetail from './SystemDetail';
 import SystemMap from './SystemMap';
 import UpdatePanel from './UpdatePanel';
 import ZoneHome from './ZoneHome';
-import styles from './Hdmsm.module.css';
+import styles from './Hdsms.module.css';
 
 type Props = {
   store: Store;
-  me: Me;
-  /** 저장소가 켜지지 않았을 때처럼 맨 아래에 알릴 것 */
+  /** 맨 아래에 알릴 것 */
   notice?: ReactNode;
 };
 
@@ -35,7 +34,7 @@ const GAPS: { id: Lens; label: string }[] = [
   { id: 'unowned', label: '담당 없음' },
 ];
 
-const DRAWER_TITLES = { find: '찾기', agenda: '회의 안건', update: '업데이트' };
+const DRAWER_TITLES = { find: '찾기', agenda: '회의 안건', update: '업데이트', send: '홈페이지로 보내기', receive: '앱 지도 올리기' };
 
 /** 부르지 못한 까닭 가운데 사람이 할 일이 있는 것만 나눠 알린다 */
 function tidyMessage(e: unknown) {
@@ -48,26 +47,21 @@ function tidyMessage(e: unknown) {
 
 const newId = () => `s-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export default function Hdmsm({ store, me, notice }: Props) {
+export default function Hdsms({ store, notice }: Props) {
   const [data, setData] = useState<BoardData | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [link, setLink] = useState<LinkState>('connecting');
   const [selected, setSelected] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [lens, setLens] = useState<Lens | null>(null);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('home');
-  const [drawer, setDrawer] = useState<'find' | 'agenda' | 'update' | null>(null);
+  const [drawer, setDrawer] = useState<'find' | 'agenda' | 'update' | 'send' | 'receive' | null>(null);
   const [editing, setEditing] = useState(false);
   const [menu, setMenu] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [tidying, setTidying] = useState<AbortController | null>(null);
   const [tidyError, setTidyError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [people, setPeople] = useState<string[]>([]);
-  const [lead, setLead] = useState<Lead | null>(null);
-  const [following, setFollowing] = useState(true);
-  const [leading, setLeading] = useState(false);
 
   // ---------- 읽기 · 쓰기 ----------
   const writing = useRef(0);
@@ -89,8 +83,8 @@ export default function Hdmsm({ store, me, notice }: Props) {
       timer = setTimeout(reload, 120);
     };
     void reload();
-    const stop = store.watch(soon, setLink);
-    // 노트북을 덮었다 열면 실시간 연결이 끊겨 있을 수 있다
+    const stop = store.watch(soon);
+    // 노트북을 덮었다 열면 연결이 끊겨 있을 수 있다
     const onShow = () => document.visibilityState === 'visible' && soon();
     document.addEventListener('visibilitychange', onShow);
     return () => {
@@ -125,32 +119,6 @@ export default function Hdmsm({ store, me, notice }: Props) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // ---------- 함께 보기 ----------
-  const meeting = useRef<ReturnType<Store['meet']> | null>(null);
-  const { id: myId, name: myName, admin } = me;
-  useEffect(() => {
-    const room = store.meet(
-      { id: myId, name: myName, admin },
-      {
-        onPeople: setPeople,
-        onLead: (l) => {
-          setLead(l.name ? l : null);
-          if (l.name) setLeading(false); // 진행은 한 번에 한 사람 — 나중에 시작한 사람이 맡는다
-        },
-      }
-    );
-    meeting.current = room;
-    return () => {
-      meeting.current = null;
-      room.stop();
-    };
-  }, [store, myId, myName, admin]);
-
-  // 진행자가 인사 없이 창을 닫으면 따라가기를 끝낸다
-  useEffect(() => {
-    if (lead?.name && people.length && !people.includes(lead.name)) setLead(null);
-  }, [people, lead]);
-
   const pick = useCallback((id: string | null) => {
     setSelected(id);
     setEditing(false);
@@ -176,22 +144,6 @@ export default function Hdmsm({ store, me, notice }: Props) {
     },
     [pick]
   );
-
-  useEffect(() => {
-    if (!following || !lead?.name) return;
-    show(lead.view);
-    if (lead.systemId) go(lead.systemId);
-  }, [following, lead, go, show]);
-
-  useEffect(() => {
-    if (leading) meeting.current?.lead({ name: myName, systemId: selected, view });
-  }, [leading, selected, view, myName]);
-
-  const toggleLeading = () => {
-    if (leading) meeting.current?.lead({ name: null, systemId: null, view: 'home' });
-    else setLead(null);
-    setLeading(!leading);
-  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -243,13 +195,25 @@ export default function Hdmsm({ store, me, notice }: Props) {
     );
   }
 
+  const { edit, tidy, receive } = store;
+  const receivePanel = receive && <ReceivePanel onReceive={(board) => run(() => receive(board))} />;
+
   if (!systems.length) {
     return (
       <div className={styles.center}>
-        <p>아직 지도가 비어 있습니다. 기획안에서 뽑은 시스템으로 첫 지도를 깔 수 있습니다.</p>
-        <button type="button" onClick={() => void run(() => store.seed(me))}>
-          첫 지도 깔기
-        </button>
+        {edit ? (
+          <>
+            <p>아직 지도가 비어 있습니다. 기획안에서 뽑은 시스템으로 첫 지도를 깔 수 있습니다.</p>
+            <button type="button" onClick={() => void run(edit.seed)}>
+              첫 지도 깔기
+            </button>
+          </>
+        ) : (
+          <>
+            <p>아직 올라온 지도가 없습니다.</p>
+            {receivePanel}
+          </>
+        )}
         {toast && <p role="alert">{toast}</p>}
       </div>
     );
@@ -257,7 +221,7 @@ export default function Hdmsm({ store, me, notice }: Props) {
 
   const save = (id: string, patch: Partial<GameSystem>) =>
     run(
-      () => store.saveSystem(id, patch, me),
+      async () => edit?.saveSystem(id, patch),
       (d) => ({ ...d, systems: d.systems.map((s) => (s.id === id ? { ...s, ...patch } : s)) })
     );
 
@@ -277,7 +241,7 @@ export default function Hdmsm({ store, me, notice }: Props) {
       ...freeSpot(systems, base),
     };
     const ok = await run(
-      () => store.addSystem(s, me),
+      async () => edit?.addSystem(s),
       (d) => ({ ...d, systems: [...d.systems, s] })
     );
     if (ok) {
@@ -290,10 +254,10 @@ export default function Hdmsm({ store, me, notice }: Props) {
   };
 
   const closeNote = (id: string, conclusion: string | null, isClosed: boolean) =>
-    void run(() => store.closeNote(id, conclusion, isClosed));
+    void run(async () => edit?.closeNote(id, conclusion, isClosed));
   const removeNote = (id: string) =>
     void run(
-      () => store.removeNote(id),
+      async () => edit?.removeNote(id),
       (d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) })
     );
 
@@ -303,17 +267,19 @@ export default function Hdmsm({ store, me, notice }: Props) {
     if (ids.length) go(ids[(ids.indexOf(selected ?? '') + 1) % ids.length]);
   };
 
-  const tidy = store.tidy;
+  const openDrawer = (d: typeof drawer) => {
+    pick(null);
+    setDrawer(d);
+  };
   const update = async () => {
     if (!tidy) return;
-    pick(null);
-    setDrawer('update');
+    openDrawer('update');
     if (tidying) return;
     const job = new AbortController();
     setTidying(job);
     setTidyError(null);
     try {
-      await tidy.run(me, job.signal);
+      await tidy.run(job.signal);
     } catch (e) {
       if (!job.signal.aborted) setTidyError(tidyMessage(e));
     }
@@ -393,32 +359,17 @@ export default function Hdmsm({ store, me, notice }: Props) {
           <>
             <div className={styles.veil} onClick={() => setMenu(false)} />
             <div className={styles.menu}>
-              {menuItem('시스템 추가', () => void add())}
-              {data.update && menuItem('지난 업데이트 보기', () => {
-                pick(null);
-                setDrawer('update');
-              })}
+              {edit && menuItem('시스템 추가', () => void add())}
+              {data.update && menuItem('지난 업데이트 보기', () => openDrawer('update'))}
               {view !== 'all' && menuItem('전체 연결도 보기', () => show('all'))}
-              {!arranging &&
+              {edit &&
+                !arranging &&
                 menuItem('배치 옮기기', () => {
                   if (view === 'home') show('all');
                   setArranging(true);
                 })}
-              {!store.local &&
-                (lead?.name
-                  ? menuItem(following ? '화면 그만 따라가기' : `${lead.name} 화면 따라가기`, () =>
-                      setFollowing(!following)
-                    )
-                  : menuItem(leading ? '회의 진행 끝내기' : '회의 진행하기', toggleLeading))}
-              {!store.local && (
-                <p>
-                  {link === 'live'
-                    ? `접속 중: ${people.join(', ') || myName}`
-                    : link === 'connecting'
-                      ? '연결하는 중'
-                      : '실시간 연결이 끊겨 다시 잇는 중'}
-                </p>
-              )}
+              {edit && menuItem('홈페이지로 보내기', () => openDrawer('send'))}
+              {receive && menuItem('앱 지도 올리기', () => openDrawer('receive'))}
             </div>
           </>
         )}
@@ -432,23 +383,6 @@ export default function Hdmsm({ store, me, notice }: Props) {
           </button>
         </p>
       )}
-      {leading && (
-        <p className={styles.mode}>
-          회의 진행 중입니다. 다른 사람 화면이 함께 움직입니다.
-          <button type="button" onClick={toggleLeading}>
-            진행 끝내기
-          </button>
-        </p>
-      )}
-      {lead?.name && following && (
-        <p className={styles.mode}>
-          {lead.name} 화면을 따라가는 중입니다.
-          <button type="button" onClick={() => setFollowing(false)}>
-            그만 따라가기
-          </button>
-        </p>
-      )}
-
       <div className={`${styles.main} ${current || drawer ? styles.withPanel : ''}`}>
         <div className={styles.stage}>
           {view === 'home' ? (
@@ -492,16 +426,18 @@ export default function Hdmsm({ store, me, notice }: Props) {
                   다음 안건 ›
                 </button>
               )}
-              <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>
-                {editing ? '다 고침' : '고치기'}
-              </button>
+              {edit && (
+                <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+                  {editing ? '다 고침' : '고치기'}
+                </button>
+              )}
             </div>
             <SystemDetail
               key={current.id}
               system={current}
               systems={systems}
               notes={notes.filter((n) => n.system_id === current.id)}
-              me={me}
+              canEdit={!!edit}
               editing={editing}
               onSave={(patch) => void save(current.id, patch)}
               onAddSupport={() => void add(current)}
@@ -509,11 +445,11 @@ export default function Hdmsm({ store, me, notice }: Props) {
               onRemove={() => {
                 pick(null);
                 void run(
-                  () => store.removeSystem(current.id),
+                  async () => edit?.removeSystem(current.id),
                   (d) => ({ ...d, systems: d.systems.filter((s) => s.id !== current.id) })
                 );
               }}
-              onAddNote={(kind, body) => run(() => store.addNote({ system_id: current.id, kind, body }, me))}
+              onAddNote={(kind, body) => run(async () => edit?.addNote({ system_id: current.id, kind, body }))}
               onCloseNote={closeNote}
               onRemoveNote={removeNote}
             />
@@ -526,7 +462,11 @@ export default function Hdmsm({ store, me, notice }: Props) {
                 접기
               </button>
             </div>
-            {drawer === 'update' ? (
+            {drawer === 'send' ? (
+              <SendPanel data={data} />
+            ) : drawer === 'receive' ? (
+              receivePanel
+            ) : drawer === 'update' ? (
               <UpdatePanel
                 log={data.update ?? null}
                 systems={systems}
@@ -534,12 +474,13 @@ export default function Hdmsm({ store, me, notice }: Props) {
                 error={tidyError}
                 onStop={() => tidying?.abort()}
                 onOpen={go}
-                onUndo={(log) => run(() => tidy!.undo(log, me))}
+                onSend={() => openDrawer('send')}
+                onUndo={(log) => run(() => tidy!.undo(log))}
               />
             ) : drawer === 'find' ? (
               <div className={styles.list}>
                 <input
-                  id="hdmsm-search"
+                  id="hdsms-search"
                   type="search"
                   value={query}
                   placeholder="이름, 설명, 담당"
@@ -582,11 +523,10 @@ export default function Hdmsm({ store, me, notice }: Props) {
                     <NoteItem
                       key={n.id}
                       note={n}
-                      me={me}
                       systemName={systems.find((s) => s.id === n.system_id)?.name}
                       onOpen={() => go(n.system_id)}
-                      onClose={closeNote}
-                      onRemove={removeNote}
+                      onClose={edit && closeNote}
+                      onRemove={edit && removeNote}
                     />
                   ))}
                 </ul>
@@ -598,11 +538,10 @@ export default function Hdmsm({ store, me, notice }: Props) {
                         <NoteItem
                           key={n.id}
                           note={n}
-                          me={me}
                           systemName={systems.find((s) => s.id === n.system_id)?.name}
                           onOpen={() => go(n.system_id)}
-                          onClose={closeNote}
-                          onRemove={removeNote}
+                          onClose={edit && closeNote}
+                          onRemove={edit && removeNote}
                         />
                       ))}
                     </ul>

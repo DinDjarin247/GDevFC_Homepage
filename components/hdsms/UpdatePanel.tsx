@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import type { GameSystem } from '@/lib/hdmsm/model';
-import { changedFields, type TidyLog } from '@/lib/hdmsm/tidy';
-import styles from './Hdmsm.module.css';
+import type { GameSystem } from '@/lib/hdsms/model';
+import { changedFields, type TidyLog } from '@/lib/hdsms/tidy';
+import styles from './Hdsms.module.css';
 
 type Props = {
   log: TidyLog | null;
@@ -12,11 +12,12 @@ type Props = {
   error: string | null;
   onStop: () => void;
   onOpen: (id: string) => void;
+  onSend: () => void;
   onUndo: (log: TidyLog) => Promise<boolean>;
 };
 
 /** Claude 가 무엇을 고치고 어떤 안건을 뽑았는지 보여 준다 */
-export default function UpdatePanel({ log, systems, running, error, onStop, onOpen, onUndo }: Props) {
+export default function UpdatePanel({ log, systems, running, error, onStop, onOpen, onSend, onUndo }: Props) {
   const [undoing, setUndoing] = useState(false);
   const nameOf = (id: string) => systems.find((s) => s.id === id)?.name;
 
@@ -46,7 +47,6 @@ export default function UpdatePanel({ log, systems, running, error, onStop, onOp
                 : log.summary || (changes.length || notes.length ? '정리했습니다.' : '고칠 것이 없었습니다.')}
             </p>
             <p className={styles.meta}>
-              {log.by_name},{' '}
               {new Date(log.at).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}
             </p>
           </div>
@@ -81,6 +81,11 @@ export default function UpdatePanel({ log, systems, running, error, onStop, onOp
                 ))}
               </ul>
             </section>
+          )}
+          {!log.undone && (
+            <button type="button" className={styles.primary} onClick={onSend}>
+              홈페이지로 보내기
+            </button>
           )}
           {!log.undone && changes.length + notes.length > 0 && (
             <button

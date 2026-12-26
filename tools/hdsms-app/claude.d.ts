@@ -15,16 +15,6 @@ export type Db = {
     limit(n: number): { get(): Promise<Snaps>; onSnapshot(next: (s: Snaps) => void, error?: Fail): Unsubscribe };
   };
 };
-export type User = {
-  me(): Promise<{ id: string | null; name: string; canEdit: boolean }>;
-  can(name: string): Promise<boolean | null>;
-  profiles(ids: string[]): Promise<Record<string, { name: string }>>;
-};
-export type Peer = { peer: string; by: string | null; sameTab: boolean; isMe: boolean; kind: string; presence: Record<string, unknown> };
-export type Room = {
-  presence(patch: Record<string, unknown>): Promise<void>;
-  onPeers(next: (c: { peers: readonly Peer[] }) => void, error?: Fail): Unsubscribe;
-};
 export type Sample = { json(input: string, options: { signal: AbortSignal; cache: false }): Promise<unknown> };
 export type Desktop = {
   install: {
@@ -36,7 +26,7 @@ export type Desktop = {
   app?: { dock: { setIcon(png: string): Promise<unknown> } };
 };
 
-type Names = { db: Db; user: User; room: Room; sample: Sample; desktop: Desktop };
+type Names = { db: Db; sample: Sample; desktop: Desktop };
 declare global {
   interface Window {
     claude?: { use<K extends keyof Names>(name: K): Promise<Names[K] | null> };

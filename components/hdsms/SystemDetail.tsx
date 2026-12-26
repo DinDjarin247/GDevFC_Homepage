@@ -6,13 +6,13 @@ import {
   STATUSES,
   ZONES,
   isAgenda,
+  statusLabel,
   type GameSystem,
-  type Me,
   type Note,
   type NoteKind,
-} from '@/lib/hdmsm/model';
+} from '@/lib/hdsms/model';
 import NoteItem from './NoteItem';
-import styles from './Hdmsm.module.css';
+import styles from './Hdsms.module.css';
 
 type FieldProps = {
   id: string;
@@ -61,7 +61,8 @@ type Props = {
   system: GameSystem;
   systems: GameSystem[];
   notes: Note[];
-  me: Me;
+  /** 홈페이지에서는 보기만 한다 */
+  canEdit: boolean;
   /** 고치기를 켰을 때만 입력칸과 빼기 단추가 나온다 */
   editing: boolean;
   onSave: (patch: Partial<GameSystem>) => void;
@@ -77,7 +78,7 @@ export default function SystemDetail({
   system: s,
   systems,
   notes,
-  me,
+  canEdit,
   editing,
   onSave,
   onAddSupport,
@@ -131,9 +132,9 @@ export default function SystemDetail({
     <div className={styles.detail}>
       {editing ? (
         <section className={styles.editBox}>
-          <Field id="hdmsm-name" label="이름" value={s.name} max={40} required onSave={(name) => onSave({ name })} />
+          <Field id="hdsms-name" label="이름" value={s.name} max={40} required onSave={(name) => onSave({ name })} />
           <Field
-            id="hdmsm-descr"
+            id="hdsms-descr"
             label="설명"
             value={s.descr}
             max={2000}
@@ -143,7 +144,7 @@ export default function SystemDetail({
           />
           <div className={styles.pair}>
             <Field
-              id="hdmsm-owner"
+              id="hdsms-owner"
               label="담당"
               value={s.owner}
               max={40}
@@ -151,8 +152,8 @@ export default function SystemDetail({
               onSave={(owner) => onSave({ owner })}
             />
             <div className={styles.field}>
-              <label htmlFor="hdmsm-zone">구역</label>
-              <select id="hdmsm-zone" value={s.zone} onChange={(e) => onSave({ zone: e.target.value })}>
+              <label htmlFor="hdsms-zone">구역</label>
+              <select id="hdsms-zone" value={s.zone} onChange={(e) => onSave({ zone: e.target.value })}>
                 {ZONES.map((z) => (
                   <option key={z.id} value={z.id}>
                     {z.name}
@@ -192,114 +193,129 @@ export default function SystemDetail({
         </header>
       )}
 
-      <div className={styles.statusPick} role="group" aria-label="진행 상태">
-        {STATUSES.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            aria-pressed={s.status === x.id}
-            onClick={() => s.status !== x.id && onSave({ status: x.id })}
-          >
-            <i className={`${styles.dot} ${styles[`st_${x.id}`]}`} aria-hidden="true" />
-            {x.label}
-          </button>
-        ))}
-      </div>
-
-      <section>
-        <h3>세부 항목</h3>
-        <ul className={styles.parts}>
-          {s.parts.map((p, i) => (
-            <li key={`${i}-${p.text}`}>
-              <label className={styles.check}>
-                <input
-                  type="checkbox"
-                  checked={p.done}
-                  onChange={() =>
-                    onSave({ parts: s.parts.map((q, j) => (j === i ? { ...q, done: !q.done } : q)) })
-                  }
-                />
-                <span className={p.done ? styles.struck : ''}>{p.text}</span>
-              </label>
-              {editing && (
-                <button
-                  type="button"
-                  className={styles.x}
-                  aria-label={`${p.text} 빼기`}
-                  onClick={() => onSave({ parts: s.parts.filter((_, j) => j !== i) })}
-                >
-                  ×
-                </button>
-              )}
-            </li>
+      {canEdit ? (
+        <div className={styles.statusPick} role="group" aria-label="진행 상태">
+          {STATUSES.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              aria-pressed={s.status === x.id}
+              onClick={() => s.status !== x.id && onSave({ status: x.id })}
+            >
+              <i className={`${styles.dot} ${styles[`st_${x.id}`]}`} aria-hidden="true" />
+              {x.label}
+            </button>
           ))}
-        </ul>
-        {adding === 'part' || editing ? (
-          <form className={styles.inline} onSubmit={addPart}>
-            <input
-              id="hdmsm-part"
-              type="text"
-              autoFocus={adding === 'part'}
-              value={part}
-              maxLength={80}
-              placeholder="만들어야 할 것"
-              aria-label="새 세부 항목"
-              onChange={(e) => setPart(e.target.value)}
-            />
-            <button type="submit">추가</button>
-          </form>
-        ) : (
-          <button type="button" className={styles.more} onClick={() => setAdding('part')}>
-            + 항목 추가
-          </button>
-        )}
-      </section>
+        </div>
+      ) : (
+        <p className={styles.nodeMeta}>
+          <i className={`${styles.dot} ${styles[`st_${s.status}`]}`} aria-hidden="true" />
+          {statusLabel(s.status)}
+        </p>
+      )}
 
-      <section>
-        <h3>의견과 안건</h3>
-        <ul className={styles.notes}>
-          {[...open, ...closed].map((n) => (
-            <NoteItem key={n.id} note={n} me={me} onClose={onCloseNote} onRemove={onRemoveNote} />
-          ))}
-        </ul>
-        {adding === 'note' ? (
-          <form className={styles.noteForm} onSubmit={send}>
-            <div className={styles.kinds} role="group" aria-label="종류">
-              {NOTE_KINDS.map((k) => (
-                <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>
-                  {k.label}
+      {(canEdit || s.parts.length > 0) && (
+        <section>
+          <h3>세부 항목</h3>
+          <ul className={styles.parts}>
+            {s.parts.map((p, i) => (
+              <li key={`${i}-${p.text}`}>
+                <label className={styles.check}>
+                  <input
+                    type="checkbox"
+                    checked={p.done}
+                    disabled={!canEdit}
+                    onChange={() =>
+                      onSave({ parts: s.parts.map((q, j) => (j === i ? { ...q, done: !q.done } : q)) })
+                    }
+                  />
+                  <span className={p.done ? styles.struck : ''}>{p.text}</span>
+                </label>
+                {editing && (
+                  <button
+                    type="button"
+                    className={styles.x}
+                    aria-label={`${p.text} 빼기`}
+                    onClick={() => onSave({ parts: s.parts.filter((_, j) => j !== i) })}
+                  >
+                    ×
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!canEdit ? null : adding === 'part' || editing ? (
+            <form className={styles.inline} onSubmit={addPart}>
+              <input
+                id="hdsms-part"
+                type="text"
+                autoFocus={adding === 'part'}
+                value={part}
+                maxLength={80}
+                placeholder="만들어야 할 것"
+                aria-label="새 세부 항목"
+                onChange={(e) => setPart(e.target.value)}
+              />
+              <button type="submit">추가</button>
+            </form>
+          ) : (
+            <button type="button" className={styles.more} onClick={() => setAdding('part')}>
+              + 항목 추가
+            </button>
+          )}
+        </section>
+      )}
+
+      {(canEdit || notes.length > 0) && (
+        <section>
+          <h3>의견과 안건</h3>
+          <ul className={styles.notes}>
+            {[...open, ...closed].map((n) => (
+              <NoteItem key={n.id} note={n}
+                onClose={canEdit ? onCloseNote : undefined}
+                onRemove={canEdit ? onRemoveNote : undefined}
+              />
+            ))}
+          </ul>
+          {!canEdit ? null : adding === 'note' ? (
+            <form className={styles.noteForm} onSubmit={send}>
+              <div className={styles.kinds} role="group" aria-label="종류">
+                {NOTE_KINDS.map((k) => (
+                  <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>
+                    {k.label}
+                  </button>
+                ))}
+              </div>
+              <textarea
+                id="hdsms-note"
+                rows={3}
+                autoFocus
+                value={body}
+                maxLength={2000}
+                aria-label="내용"
+                placeholder={
+                  kind === 'opinion'
+                    ? '의견은 여기 남고, 안건으로 올라가지는 않습니다'
+                    : '회의에서 다룰 안건으로 올라갑니다'
+                }
+                onChange={(e) => setBody(e.target.value)}
+              />
+              <div className={styles.inline}>
+                <button type="submit" className={styles.primary} disabled={sending || !body.trim()}>
+                  남기기
                 </button>
-              ))}
-            </div>
-            <textarea
-              id="hdmsm-note"
-              rows={3}
-              autoFocus
-              value={body}
-              maxLength={2000}
-              aria-label="내용"
-              placeholder={
-                kind === 'opinion'
-                  ? '의견은 여기 남고, 안건으로 올라가지는 않습니다'
-                  : '회의에서 다룰 안건으로 올라갑니다'
-              }
-              onChange={(e) => setBody(e.target.value)}
-            />
-            <div className={styles.inline}>
-              <button type="submit" className={styles.primary} disabled={sending || !body.trim()}>
-                남기기
-              </button>
-              <button type="button" onClick={() => setAdding(null)}>
-                그만두기
-              </button>
-            </div>
-          </form>
-        ) : (
-          <button type="button" className={styles.more} onClick={() => setAdding('note')}>
-            + 의견이나 안건 남기기
-          </button>
-        )}
-      </section>
+                <button type="button" onClick={() => setAdding(null)}>
+                  그만두기
+                </button>
+              </div>
+            </form>
+          ) : (
+            <button type="button" className={styles.more} onClick={() => setAdding('note')}>
+              + 의견이나 안건 남기기
+            </button>
+          )}
+        </section>
+      )}
 
       <details className={styles.fold} open={editing || undefined}>
         <summary>이어진 시스템 {outgoing.length + incoming.length}</summary>
@@ -331,22 +347,26 @@ export default function SystemDetail({
             </li>
           ))}
         </ul>
-        <select
-          id="hdmsm-link"
-          aria-label="연결할 시스템"
-          value={linkTo}
-          onChange={(e) => addLink(e.target.value)}
-        >
-          <option value="">다른 시스템으로 잇기</option>
-          {linkable.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}
-            </option>
-          ))}
-        </select>
-        <button type="button" className={styles.more} onClick={onAddSupport}>
-          + 보조 시스템 만들기
-        </button>
+        {canEdit && (
+          <>
+            <select
+              id="hdsms-link"
+              aria-label="연결할 시스템"
+              value={linkTo}
+              onChange={(e) => addLink(e.target.value)}
+            >
+              <option value="">다른 시스템으로 잇기</option>
+              {linkable.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+            <button type="button" className={styles.more} onClick={onAddSupport}>
+              + 보조 시스템 만들기
+            </button>
+          </>
+        )}
       </details>
 
       {s.updated_name && s.updated_at && (

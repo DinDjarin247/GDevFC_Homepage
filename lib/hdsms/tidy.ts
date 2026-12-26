@@ -24,7 +24,6 @@ export type TidyPlan = {
 /** 마지막 업데이트의 기록. 되돌릴 때 쓴다 */
 export type TidyLog = {
   at: string;
-  by_name: string;
   summary: string;
   changes: TidyChange[];
   notes: { id: string; system_id: string; body: string }[];

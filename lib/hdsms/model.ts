@@ -1,7 +1,7 @@
-import seed from '@/data/hdmsm.json';
+import seed from '@/data/hdsms.json';
 import type { TidyLog } from './tidy';
 
-/** H.DMSM (Hell Dev Status Monitoring System) — 게임 시스템 지도의 자료 모양과 계산 */
+/** H.DSMS (Hell Dev Status Monitoring System) — 게임 시스템 지도의 자료 모양과 계산 */
 
 export type Status = 'idea' | 'plan' | 'dev' | 'done';
 export type NoteKind = 'opinion' | 'support' | 'detail' | 'question';
@@ -32,7 +32,6 @@ export type Note = {
   system_id: string;
   kind: NoteKind;
   body: string;
-  author_id: string | null;
   author_name: string;
   created_at: string;
   closed_at: string | null;
@@ -45,7 +44,6 @@ export type BoardData = {
   /** 마지막 <업데이트>. Claude 를 부를 수 있는 저장소에만 있다 */
   update?: TidyLog | null;
 };
-export type Me = { id: string; name: string; admin: boolean };
 
 export type Zone = {
   id: string;
