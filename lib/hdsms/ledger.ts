@@ -1,4 +1,4 @@
-/** 지옥 장부: 악마(고통), 형벌 조합, 죄인. 원고와 배정 규칙은 Hell-s-Boss 저장소의 ledger/ 에 있다 */
+/** 지옥 장부: 악마(고통), 형벌 조합, 죄인, 시설 재료. 원고와 배정 규칙은 Hell-s-Boss 저장소의 ledger/ 에 있다 */
 export type Grade = 'SS' | 'S' | 'A' | 'B' | 'C';
 export const GRADES: Grade[] = ['SS', 'S', 'A', 'B', 'C'];
 
@@ -50,7 +50,31 @@ export type Sinner = {
   combo: number;
 };
 
-export type LedgerItems = { demons: Demon; combos: Combo; sinners: Sinner };
+/** 시설을 기획할 때 골라 쓰는 재료. 완성된 시설이 아니다 */
+export type Material = {
+  n: number;
+  /** 어떤 기능이 필요할 때 고르는지. MaterialUse 의 id */
+  use: string;
+  name: string;
+  type: string;
+  does: string;
+  how: string;
+  choice: string;
+  trouble: string;
+  spot: string;
+  near: number[];
+  twist: string;
+  lore: string;
+  culture: string;
+  basis: string;
+  url: string;
+  /** 처음에는 비어 있고 쓰는 사람이 채운다 */
+  memo: string;
+};
+export type MaterialUse = { id: string; name: string; when: string };
+export const MATERIAL_TYPES = ['시설', '특징', '일꾼'];
+
+export type LedgerItems = { demons: Demon; combos: Combo; sinners: Sinner; materials: Material };
 export type LedgerKind = keyof LedgerItems;
 /** 사람이 고친 칸. 처음 글은 그대로 두고 따로 저장한다 */
 export type LedgerPatch = Record<string, string>;
@@ -58,6 +82,8 @@ export type LedgerData = {
   demons: Demon[];
   combos: Combo[];
   sinners: Sinner[];
+  materials: Material[];
+  uses: MaterialUse[];
   /** 조합 원리의 이름 */
   principles: Record<string, string>;
   /** 죄목 갈래의 이름. 1번부터 */
@@ -75,6 +101,7 @@ export const KINDS: { id: LedgerKind; label: string }[] = [
   { id: 'demons', label: '악마' },
   { id: 'combos', label: '형벌 조합' },
   { id: 'sinners', label: '죄인' },
+  { id: 'materials', label: '시설 재료' },
 ];
 export const AXES = ['세기', '지속', '출구 없음', '번짐', '무너짐'];
 
@@ -104,6 +131,17 @@ export const FIELDS: Record<LedgerKind, { key: string; label: string; long?: boo
     { key: 'story', label: '사연', long: true },
     { key: 'excuse', label: '변명', long: true },
   ],
+  materials: [
+    { key: 'memo', label: '내 메모', long: true },
+    { key: 'name', label: '이름' },
+    { key: 'does', label: '하는 일', long: true },
+    { key: 'how', label: '돌아가는 법', long: true },
+    { key: 'choice', label: '플레이어가 고민할 것', long: true },
+    { key: 'trouble', label: '생길 수 있는 말썽', long: true },
+    { key: 'spot', label: '놓을 자리' },
+    { key: 'twist', label: '비틀어 보기', long: true },
+    { key: 'lore', label: '배경지식', long: true },
+  ],
 };
 
 /** 고친 칸을 처음 글 위에 덮는다 */
@@ -115,6 +153,7 @@ export function withEdits(data: LedgerData): LedgerData {
     demons: put('demons', data.demons),
     combos: put('combos', data.combos),
     sinners: put('sinners', data.sinners),
+    materials: put('materials', data.materials),
   };
 }
 

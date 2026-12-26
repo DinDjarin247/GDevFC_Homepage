@@ -74,7 +74,7 @@ export default function ZoneHome({ systems, notes, ledger, onOpen }: Props) {
         <button type="button" className={styles.restCard} onClick={() => onOpen('ledger')}>
           <span>
             <strong>지옥 장부</strong>
-            <span>악마와 형벌 조합과 죄인을 찾아보는 곳</span>
+            <span>악마, 형벌 조합, 죄인, 시설 재료를 찾아보는 곳</span>
           </span>
         </button>
       )}
