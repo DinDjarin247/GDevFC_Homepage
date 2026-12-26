@@ -14,6 +14,7 @@ import {
   type View,
 } from '@/lib/hdsms/model';
 import type { Store } from '@/lib/hdsms/store';
+import Ledger from './Ledger';
 import NoteItem from './NoteItem';
 import { ReceivePanel, SendPanel } from './SendPanel';
 import SystemDetail from './SystemDetail';
@@ -128,10 +129,16 @@ export default function Hdsms({ store, notice }: Props) {
     (next: View) => {
       setView(next);
       pick(null);
-      if (next === 'home') setArranging(false);
+      if (next === 'home' || next === 'ledger') setArranging(false);
+      if (next === 'ledger') {
+        setDrawer(null);
+        setMenu(false);
+      }
     },
     [pick]
   );
+
+  const goHome = useCallback(() => show('home'), [show]);
 
   /** 어디에 있든 그 시스템이 있는 구역을 열고 고른다. 전체 연결도에서는 자리를 옮기기만 한다 */
   const zoneOf = useRef(new Map<string, string>());
@@ -147,6 +154,7 @@ export default function Hdsms({ store, notice }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (view === 'ledger') return; // 장부는 제 것부터 접는다
       if (e.key !== 'Escape' || (e.target as Element).closest('input, textarea, select')) return;
       // 겹쳐 펼친 것부터 하나씩 접는다
       if (menu) setMenu(false);
@@ -156,11 +164,12 @@ export default function Hdsms({ store, notice }: Props) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [menu, selected, drawer, pick, show]);
+  }, [menu, selected, drawer, view, pick, show]);
 
   // ---------- 보기 ----------
   const systems = useMemo(() => data?.systems ?? [], [data]);
   const notes = useMemo(() => data?.notes ?? [], [data]);
+  const inLedger = view === 'ledger';
   const current = systems.find((s) => s.id === selected) ?? null;
   const agenda = notes.filter(isAgenda);
   const closed = notes.filter((n) => n.kind !== 'opinion' && n.closed_at);
@@ -335,26 +344,28 @@ export default function Hdsms({ store, notice }: Props) {
               <button type="button" onClick={() => show('home')}>
                 ‹ 한눈에 보기
               </button>
-              <strong>{view === 'all' ? '전체 연결도' : zoneName(view)}</strong>
+              <strong>{view === 'all' ? '전체 연결도' : inLedger ? '지옥 장부' : zoneName(view)}</strong>
             </>
           )}
         </nav>
-        <div className={styles.tools}>
-          <button type="button" aria-pressed={drawer === 'find'} onClick={() => toggleDrawer('find')}>
-            찾기
-          </button>
-          <button type="button" aria-pressed={drawer === 'agenda'} onClick={() => toggleDrawer('agenda')}>
-            안건 {agenda.length}
-          </button>
-          <button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-            더보기
-          </button>
-          {tidy && (
-            <button type="button" className={styles.primary} onClick={() => void update()}>
-              {tidying ? '정리하는 중' : '업데이트'}
+        {!inLedger && (
+          <div className={styles.tools}>
+            <button type="button" aria-pressed={drawer === 'find'} onClick={() => toggleDrawer('find')}>
+              찾기
             </button>
-          )}
-        </div>
+            <button type="button" aria-pressed={drawer === 'agenda'} onClick={() => toggleDrawer('agenda')}>
+              안건 {agenda.length}
+            </button>
+            <button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+              더보기
+            </button>
+            {tidy && (
+              <button type="button" className={styles.primary} onClick={() => void update()}>
+                {tidying ? '정리하는 중' : '업데이트'}
+              </button>
+            )}
+          </div>
+        )}
         {menu && (
           <>
             <div className={styles.veil} onClick={() => setMenu(false)} />
@@ -383,175 +394,179 @@ export default function Hdsms({ store, notice }: Props) {
           </button>
         </p>
       )}
-      <div className={`${styles.main} ${current || drawer ? styles.withPanel : ''}`}>
-        <div className={styles.stage}>
-          {view === 'home' ? (
-            <ZoneHome systems={systems} notes={notes} onOpen={show} />
-          ) : (
-            <>
-              <SystemMap
-                key={view}
-                systems={onMap}
-                notes={notes}
-                zoned={view === 'all'}
-                selected={selected}
-                lit={lit}
-                focus={focus}
-                arranging={arranging}
-                onSelect={pick}
-                onMove={(id, x, y) => void save(id, { x, y })}
-              />
-              {nearby.length > 0 && (
-                <p className={styles.nearby}>
-                  이어지는 곳
-                  {nearby.map((z) => (
-                    <button key={z.id} type="button" onClick={() => show(z.id)}>
-                      {z.name}
-                    </button>
-                  ))}
-                </p>
-              )}
-            </>
-          )}
-        </div>
-
-        {current ? (
-          <aside className={styles.panel}>
-            <div className={styles.panelHead}>
-              <button type="button" onClick={() => pick(null)}>
-                {drawer ? '‹ 목록' : '접기'}
-              </button>
-              {drawer === 'agenda' && agenda.length > 0 && (
-                <button type="button" onClick={nextAgenda}>
-                  다음 안건 ›
-                </button>
-              )}
-              {edit && (
-                <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>
-                  {editing ? '다 고침' : '고치기'}
-                </button>
-              )}
-            </div>
-            <SystemDetail
-              key={current.id}
-              system={current}
-              systems={systems}
-              notes={notes.filter((n) => n.system_id === current.id)}
-              canEdit={!!edit}
-              editing={editing}
-              onSave={(patch) => void save(current.id, patch)}
-              onAddSupport={() => void add(current)}
-              onSelect={go}
-              onRemove={() => {
-                pick(null);
-                void run(
-                  async () => edit?.removeSystem(current.id),
-                  (d) => ({ ...d, systems: d.systems.filter((s) => s.id !== current.id) })
-                );
-              }}
-              onAddNote={(kind, body) => run(async () => edit?.addNote({ system_id: current.id, kind, body }))}
-              onCloseNote={closeNote}
-              onRemoveNote={removeNote}
-            />
-          </aside>
-        ) : drawer ? (
-          <aside className={styles.panel}>
-            <div className={styles.panelHead}>
-              <h2>{DRAWER_TITLES[drawer]}</h2>
-              <button type="button" onClick={() => setDrawer(null)}>
-                접기
-              </button>
-            </div>
-            {drawer === 'send' ? (
-              <SendPanel data={data} />
-            ) : drawer === 'receive' ? (
-              receivePanel
-            ) : drawer === 'update' ? (
-              <UpdatePanel
-                log={data.update ?? null}
-                systems={systems}
-                running={!!tidying}
-                error={tidyError}
-                onStop={() => tidying?.abort()}
-                onOpen={go}
-                onSend={() => openDrawer('send')}
-                onUndo={(log) => run(() => tidy!.undo(log))}
-              />
-            ) : drawer === 'find' ? (
-              <div className={styles.list}>
-                <input
-                  id="hdsms-search"
-                  type="search"
-                  value={query}
-                  placeholder="이름, 설명, 담당"
-                  aria-label="시스템 찾기"
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                <div className={styles.chips} role="group" aria-label="골라 보기">
-                  {[...STATUSES, ...GAPS].map((g) => chip(g.id, g.label))}
-                </div>
-                {!list.length && <p className={styles.empty}>맞는 시스템이 없습니다.</p>}
-                {ZONES.map((z) => {
-                  const own = list.filter((s) => s.zone === z.id).sort((a, b) => a.y - b.y || a.x - b.x);
-                  if (!own.length) return null;
-                  return (
-                    <section key={z.id}>
-                      <h3>{z.name}</h3>
-                      <ul>
-                        {own.map((s) => (
-                          <li key={s.id}>
-                            <button type="button" onClick={() => go(s.id)}>
-                              <i className={`${styles.dot} ${styles[`st_${s.status}`]}`} aria-hidden="true" />
-                              <span>{s.name}</span>
-                              <small>
-                                {STATUSES.find((x) => x.id === s.status)?.label}
-                                {s.owner && `, ${s.owner}`}
-                              </small>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  );
-                })}
-              </div>
+      {inLedger && store.ledger ? (
+        <Ledger store={store.ledger} onHome={goHome} />
+      ) : (
+        <div className={`${styles.main} ${current || drawer ? styles.withPanel : ''}`}>
+          <div className={styles.stage}>
+            {view === 'home' ? (
+              <ZoneHome systems={systems} notes={notes} onOpen={show} ledger={!!store.ledger} />
             ) : (
-              <div className={styles.list}>
-                {!agenda.length && <p className={styles.empty}>열린 안건이 없습니다.</p>}
-                <ul className={styles.notes}>
-                  {agenda.map((n) => (
-                    <NoteItem
-                      key={n.id}
-                      note={n}
-                      systemName={systems.find((s) => s.id === n.system_id)?.name}
-                      onOpen={() => go(n.system_id)}
-                      onClose={edit && closeNote}
-                      onRemove={edit && removeNote}
-                    />
-                  ))}
-                </ul>
-                {closed.length > 0 && (
-                  <details className={styles.fold}>
-                    <summary>정한 것 {closed.length}</summary>
-                    <ul className={styles.notes}>
-                      {closed.map((n) => (
-                        <NoteItem
-                          key={n.id}
-                          note={n}
-                          systemName={systems.find((s) => s.id === n.system_id)?.name}
-                          onOpen={() => go(n.system_id)}
-                          onClose={edit && closeNote}
-                          onRemove={edit && removeNote}
-                        />
-                      ))}
-                    </ul>
-                  </details>
+              <>
+                <SystemMap
+                  key={view}
+                  systems={onMap}
+                  notes={notes}
+                  zoned={view === 'all'}
+                  selected={selected}
+                  lit={lit}
+                  focus={focus}
+                  arranging={arranging}
+                  onSelect={pick}
+                  onMove={(id, x, y) => void save(id, { x, y })}
+                />
+                {nearby.length > 0 && (
+                  <p className={styles.nearby}>
+                    이어지는 곳
+                    {nearby.map((z) => (
+                      <button key={z.id} type="button" onClick={() => show(z.id)}>
+                        {z.name}
+                      </button>
+                    ))}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+
+          {current ? (
+            <aside className={styles.panel}>
+              <div className={styles.panelHead}>
+                <button type="button" onClick={() => pick(null)}>
+                  {drawer ? '‹ 목록' : '접기'}
+                </button>
+                {drawer === 'agenda' && agenda.length > 0 && (
+                  <button type="button" onClick={nextAgenda}>
+                    다음 안건 ›
+                  </button>
+                )}
+                {edit && (
+                  <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+                    {editing ? '다 고침' : '고치기'}
+                  </button>
                 )}
               </div>
-            )}
-          </aside>
-        ) : null}
-      </div>
+              <SystemDetail
+                key={current.id}
+                system={current}
+                systems={systems}
+                notes={notes.filter((n) => n.system_id === current.id)}
+                canEdit={!!edit}
+                editing={editing}
+                onSave={(patch) => void save(current.id, patch)}
+                onAddSupport={() => void add(current)}
+                onSelect={go}
+                onRemove={() => {
+                  pick(null);
+                  void run(
+                    async () => edit?.removeSystem(current.id),
+                    (d) => ({ ...d, systems: d.systems.filter((s) => s.id !== current.id) })
+                  );
+                }}
+                onAddNote={(kind, body) => run(async () => edit?.addNote({ system_id: current.id, kind, body }))}
+                onCloseNote={closeNote}
+                onRemoveNote={removeNote}
+              />
+            </aside>
+          ) : drawer ? (
+            <aside className={styles.panel}>
+              <div className={styles.panelHead}>
+                <h2>{DRAWER_TITLES[drawer]}</h2>
+                <button type="button" onClick={() => setDrawer(null)}>
+                  접기
+                </button>
+              </div>
+              {drawer === 'send' ? (
+                <SendPanel data={data} />
+              ) : drawer === 'receive' ? (
+                receivePanel
+              ) : drawer === 'update' ? (
+                <UpdatePanel
+                  log={data.update ?? null}
+                  systems={systems}
+                  running={!!tidying}
+                  error={tidyError}
+                  onStop={() => tidying?.abort()}
+                  onOpen={go}
+                  onSend={() => openDrawer('send')}
+                  onUndo={(log) => run(() => tidy!.undo(log))}
+                />
+              ) : drawer === 'find' ? (
+                <div className={styles.list}>
+                  <input
+                    id="hdsms-search"
+                    type="search"
+                    value={query}
+                    placeholder="이름, 설명, 담당"
+                    aria-label="시스템 찾기"
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                  <div className={styles.chips} role="group" aria-label="골라 보기">
+                    {[...STATUSES, ...GAPS].map((g) => chip(g.id, g.label))}
+                  </div>
+                  {!list.length && <p className={styles.empty}>맞는 시스템이 없습니다.</p>}
+                  {ZONES.map((z) => {
+                    const own = list.filter((s) => s.zone === z.id).sort((a, b) => a.y - b.y || a.x - b.x);
+                    if (!own.length) return null;
+                    return (
+                      <section key={z.id}>
+                        <h3>{z.name}</h3>
+                        <ul>
+                          {own.map((s) => (
+                            <li key={s.id}>
+                              <button type="button" onClick={() => go(s.id)}>
+                                <i className={`${styles.dot} ${styles[`st_${s.status}`]}`} aria-hidden="true" />
+                                <span>{s.name}</span>
+                                <small>
+                                  {STATUSES.find((x) => x.id === s.status)?.label}
+                                  {s.owner && `, ${s.owner}`}
+                                </small>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className={styles.list}>
+                  {!agenda.length && <p className={styles.empty}>열린 안건이 없습니다.</p>}
+                  <ul className={styles.notes}>
+                    {agenda.map((n) => (
+                      <NoteItem
+                        key={n.id}
+                        note={n}
+                        systemName={systems.find((s) => s.id === n.system_id)?.name}
+                        onOpen={() => go(n.system_id)}
+                        onClose={edit && closeNote}
+                        onRemove={edit && removeNote}
+                      />
+                    ))}
+                  </ul>
+                  {closed.length > 0 && (
+                    <details className={styles.fold}>
+                      <summary>정한 것 {closed.length}</summary>
+                      <ul className={styles.notes}>
+                        {closed.map((n) => (
+                          <NoteItem
+                            key={n.id}
+                            note={n}
+                            systemName={systems.find((s) => s.id === n.system_id)?.name}
+                            onOpen={() => go(n.system_id)}
+                            onClose={edit && closeNote}
+                            onRemove={edit && removeNote}
+                          />
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </div>
+              )}
+            </aside>
+          ) : null}
+        </div>
+      )}
 
       {notice && <p className={styles.notice}>{notice}</p>}
       {toast && (

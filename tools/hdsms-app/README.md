@@ -22,3 +22,10 @@ node tools/hdsms-app/build.mjs /tmp/hdsms.html
 - 새로 필요한 가지는 지도에 넣지 않고 안건으로 올립니다. 한 번에 최대 6개입니다.
 - 그사이 사람이 고친 시스템은 건너뜁니다. 마지막 한 번은 되돌릴 수 있습니다.
 - 누른 사람의 Claude 사용량을 씁니다.
+
+## 지옥 장부
+
+첫 화면 맨 아래의 "지옥 장부"에서 악마, 형벌 조합, 죄인을 찾아봅니다. 홈페이지에는 나오지 않습니다.
+
+- 처음 글: 저장소의 `ledger/index` 와 `ledger/<종류>-<번호>`. 원고와 검사, 배정 규칙은 Hell-s-Boss 저장소의 `ledger/` 에 있고, `ledger/build.py` 가 만든 JSON 을 그대로 넣습니다.
+- 고친 칸: `ledger_demons`, `ledger_combos`, `ledger_sinners` 의 `n<번호>`. 처음 글을 새로 넣어도 남습니다. 그래서 원고의 번호 차례를 바꾸면 안 됩니다.

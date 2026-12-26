@@ -1,0 +1,255 @@
+/* 지옥 장부 — 종이 바탕은 H.DSMS 와 같다. 색은 등급 도장에만 쓴다 */
+.ledger {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.opened {
+  grid-template-columns: minmax(0, 1fr) 440px;
+}
+.stage {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 20px 28px;
+}
+.stage .head,
+.stage .rows,
+.stage .none {
+  max-width: 920px;
+  margin-inline: auto;
+}
+.wait {
+  margin: auto;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 24px;
+}
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  padding: 4px 0 12px;
+  background: var(--ground);
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+.tabs button small {
+  margin-left: 3px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.tabs button[aria-pressed='true'] {
+  font-weight: 700;
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px 190px;
+  gap: 8px;
+}
+.head .only {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.only button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rows {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--card);
+}
+.rows li + li {
+  border-top: 1px solid var(--ground);
+}
+.ledger .rows button {
+  display: grid;
+  grid-template-columns: 34px minmax(110px, 0.8fr) minmax(0, 1.4fr) 92px;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 16px;
+  border-radius: 0;
+  text-align: left;
+}
+.rows button > span {
+  color: var(--soft);
+  font-size: 15px;
+}
+.rows small {
+  color: var(--soft);
+  font-size: 14px;
+  text-align: right;
+}
+.ledger .none {
+  padding: 32px 0;
+  color: var(--soft);
+}
+.next {
+  display: block;
+  margin: 12px auto 0;
+}
+
+.mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 24px;
+  border-radius: 5px;
+  font-size: 14px;
+  line-height: 1;
+}
+.g_C {
+  box-shadow: inset 0 0 0 1.5px #a9b5a8;
+  color: var(--soft);
+}
+.g_B {
+  background: #cfdcd0;
+}
+.g_A {
+  background: #f3c088;
+}
+.g_S {
+  background: var(--red);
+  color: #fff;
+}
+.g_SS {
+  background: var(--ink);
+  color: #ffd9a0;
+}
+
+.detail {
+  display: grid;
+  gap: 20px;
+  padding: 6px 24px 40px;
+}
+.detail h2 {
+  font-size: 26px;
+  line-height: 1.3;
+}
+.detail .kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.lead {
+  font-size: 18px;
+}
+.part {
+  display: grid;
+  gap: 4px;
+}
+.detail .source {
+  color: var(--soft);
+  font-size: 14px;
+}
+.source a {
+  color: inherit;
+}
+.detail blockquote {
+  margin: 0;
+  font-size: 18px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+.facts dt {
+  color: var(--soft);
+}
+.facts dd {
+  margin: 0;
+}
+.axes li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.axes i {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+.axes i b {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.axes span:last-child {
+  text-align: right;
+}
+.ledger .link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 20px);
+  margin-inline: -10px;
+  padding: 6px 10px;
+  text-align: left;
+}
+.link small {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+}
+.ledger .all {
+  justify-self: start;
+  margin-left: -14px;
+  color: var(--soft);
+}
+.field {
+  display: grid;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 900px) {
+  .opened {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .stage {
+    padding-inline: 14px;
+  }
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters input {
+    grid-column: 1 / -1;
+  }
+  .ledger .rows button {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    padding-inline: 12px;
+  }
+  .rows button > span {
+    grid-column: 2 / -1;
+  }
+  .rows button > small {
+    grid-area: 1 / 3;
+  }
+}
