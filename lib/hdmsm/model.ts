@@ -41,7 +41,20 @@ export type Note = {
 export type BoardData = { systems: GameSystem[]; notes: Note[] };
 export type Me = { id: string; name: string; admin: boolean };
 
-export const ZONES = seed.zones;
+export type Zone = {
+  id: string;
+  name: string;
+  lead: string;
+  /** 첫 화면의 그림. 없으면 순환 밖의 구역이라 아래 띠로 보인다 */
+  image: string | null;
+  /** 다음 구역으로 무엇이 넘어가는지 — 적힌 순서대로 돌아 처음으로 온다 */
+  next: string | null;
+};
+export const ZONES = seed.zones as Zone[];
+export const zoneName = (id: string) => ZONES.find((z) => z.id === id)?.name ?? id;
+
+/** 보고 있는 화면: 첫 화면, 구역 하나, 전체 연결도 */
+export type View = 'home' | 'all' | (string & {});
 export const SEED_SYSTEMS = seed.systems as GameSystem[];
 export const SEED_NOTES = seed.notes as Pick<Note, 'system_id' | 'kind' | 'body'>[];
 

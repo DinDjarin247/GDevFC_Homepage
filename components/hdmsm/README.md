@@ -1,6 +1,9 @@
 # H.DMSM (Hell Dev Status Monitoring System)
 
 "지옥 정상화" 팀이 게임 시스템 전체를 지도로 보며 회의하는 화면입니다. 주소는 `/hdmsm/` 이고 회원 로그인이 필요합니다.
+첫 화면은 게임을 구역 카드로만 보여 줍니다. 구역을 누르면 그 안의 시스템이, 시스템을 누르면 옆에 내용이 열립니다.
+입력칸은 **고치기** 를 켜야 나오고, 시스템 추가, 전체 연결도, 배치 옮기기, 회의 진행은 **더보기** 에 있습니다.
+
 화면은 Supabase 를 직접 모르고 `lib/hdmsm/store.ts` 의 `Store` 만 씁니다. 그래서 다른 저장소로 바꿔도 화면은 그대로입니다.
 
 ## 켜는 방법
@@ -17,12 +20,13 @@ SQL 을 실행하기 전에는 그 브라우저에만 저장되는 연습용으�
 |---|---|
 | `app/hdmsm/page.tsx` | 주소, 로그인 문, 프레임 |
 | `components/hdmsm/HdmsmLive.tsx` | 회원 정보와 Supabase 를 화면에 잇기 |
-| `components/hdmsm/Hdmsm.tsx` | 화면 전체: 골라 보기, 목록, 안건, 함께 보기 |
+| `components/hdmsm/Hdmsm.tsx` | 화면 전체: 구역 옮겨 다니기, 찾기, 안건, 함께 보기 |
+| `components/hdmsm/ZoneHome.tsx` | 첫 화면: 구역 카드 |
 | `components/hdmsm/SystemMap.tsx` | 지도: 밀기, 확대, 배치 옮기기, 연결선 |
 | `components/hdmsm/SystemDetail.tsx` · `NoteItem.tsx` | 시스템 하나의 내용, 의견과 안건 |
 | `lib/hdmsm/model.ts` | 자료 모양, 상태와 의견 종류, "디테일 부족" 기준 |
 | `lib/hdmsm/supabaseStore.ts` | 읽기, 쓰기, 실시간 |
-| `data/hdmsm.json` | 구역 이름과 첫 지도. 지도를 깐 뒤에는 구역 이름만 여기서 읽습니다 |
+| `data/hdmsm.json` | 구역(이름, 소개, 그림)과 첫 지도. 지도를 깐 뒤에는 구역만 여기서 읽습니다 |
 
 ## 권한
 

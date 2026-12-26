@@ -1,8 +1,8 @@
-import { SEED_NOTES, SEED_SYSTEMS, type BoardData, type GameSystem, type Me, type Note, type NoteKind } from './model';
+import { SEED_NOTES, SEED_SYSTEMS, type BoardData, type GameSystem, type Me, type Note, type NoteKind, type View } from './model';
 
 export type LinkState = 'connecting' | 'live' | 'offline';
-/** 회의 진행자가 보고 있는 시스템. name 이 null 이면 진행이 끝난 것 */
-export type Lead = { name: string | null; systemId: string | null };
+/** 회의 진행자가 보고 있는 곳. name 이 null 이면 진행이 끝난 것 */
+export type Lead = { name: string | null; systemId: string | null; view: View };
 
 export type MeetHandlers = {
   onPeople: (names: string[]) => void;

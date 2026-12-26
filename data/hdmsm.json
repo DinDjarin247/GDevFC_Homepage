@@ -2,23 +2,38 @@
   "zones": [
     {
       "id": "trial",
-      "name": "접수와 재판"
+      "name": "접수와 재판",
+      "lead": "밀려오는 죄인을 가르고 나눈다",
+      "image": "/camp/hell/drawer.webp",
+      "next": "판결"
     },
     {
       "id": "punish",
-      "name": "형벌"
-    },
-    {
-      "id": "demon",
-      "name": "악마 섭외"
+      "name": "형벌",
+      "lead": "죄에 맞는 벌로 비명을 끌어낸다",
+      "image": "/camp/hell/snort.webp",
+      "next": "비명"
     },
     {
       "id": "realm",
-      "name": "저승 경영"
+      "name": "저승 경영",
+      "lead": "비명으로 강해져 저승을 넓힌다",
+      "image": "/camp/hell/cover.webp",
+      "next": "갈 곳이 열림"
+    },
+    {
+      "id": "demon",
+      "name": "악마 섭외",
+      "lead": "악마를 찾아가 설득하고 데려온다",
+      "image": "/camp/hell/hide.webp",
+      "next": "담당 악마"
     },
     {
       "id": "base",
-      "name": "공통 기반"
+      "name": "공통 기반",
+      "lead": "저장, 화면, 시제품처럼 모두가 기대는 것",
+      "image": null,
+      "next": null
     }
   ],
   "systems": [

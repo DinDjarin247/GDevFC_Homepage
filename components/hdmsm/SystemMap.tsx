@@ -13,10 +13,12 @@ import {
 } from '@/lib/hdmsm/model';
 import styles from './Hdmsm.module.css';
 
-type View = { x: number; y: number; k: number };
+type Camera = { x: number; y: number; k: number };
 type Props = {
   systems: GameSystem[];
   notes: Note[];
+  /** 구역 칸과 이름을 그린다 (전체 연결도) */
+  zoned: boolean;
   selected: string | null;
   /** 이 안에 없는 시스템은 흐리게 (null = 모두 보인다) */
   lit: Set<string> | null;
@@ -61,6 +63,7 @@ function edgePath(a: GameSystem, b: GameSystem) {
 export default function SystemMap({
   systems,
   notes,
+  zoned,
   selected,
   lit,
   focus,
@@ -69,7 +72,7 @@ export default function SystemMap({
   onMove,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<View>({ x: 0, y: 0, k: 0.6 });
+  const [view, setView] = useState<Camera>({ x: 0, y: 0, k: 0.6 });
   const [ready, setReady] = useState(false);
   const [gliding, setGliding] = useState(false);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -96,21 +99,19 @@ export default function SystemMap({
   latest.current = { zones, byId, view };
 
   /** minK: 좁은 화면에서 글자가 안 보일 만큼 줄어드는 것을 막는다 */
-  const fit = useCallback((minK = MIN_K) => {
+  const fitted = useCallback((minK = MIN_K): Camera | null => {
     const el = box.current;
     const { zones: z } = latest.current;
-    if (!el?.clientWidth || !z.length) return;
+    if (!el?.clientWidth || !z.length) return null;
     const x = Math.min(...z.map((b) => b.x));
     const y = Math.min(...z.map((b) => b.y));
     const w = Math.max(...z.map((b) => b.x + b.w)) - x;
     const h = Math.max(...z.map((b) => b.y + b.h)) - y;
-    const k = clampK(Math.min((el.clientWidth - 32) / w, (el.clientHeight - FOOT - 32) / h, 1.2));
-    if (k < minK) {
-      setView({ k: minK, x: 16 - x * minK, y: 16 - y * minK });
-      return;
-    }
-    setView({ k, x: (el.clientWidth - w * k) / 2 - x * k, y: (el.clientHeight - FOOT - h * k) / 2 - y * k });
+    const k = clampK(Math.min((el.clientWidth - 32) / w, (el.clientHeight - FOOT - 32) / h, 1.35));
+    if (k < minK) return { k: minK, x: 16 - x * minK, y: 16 - y * minK };
+    return { k, x: (el.clientWidth - w * k) / 2 - x * k, y: (el.clientHeight - FOOT - h * k) / 2 - y * k };
   }, []);
+  const fit = useCallback((minK?: number) => setView((v) => fitted(minK) ?? v), [fitted]);
 
   const zoomAt = useCallback((cx: number, cy: number, by: number) => {
     setView((v) => {
@@ -126,7 +127,7 @@ export default function SystemMap({
     const el = box.current;
     if (!el || !hasZones) return;
     const ro = new ResizeObserver(() => {
-      if (!touched.current) fit(0.5);
+      if (!touched.current) fit(0.55);
       setReady(true);
     });
     ro.observe(el);
@@ -153,8 +154,20 @@ export default function SystemMap({
     const el = box.current;
     const s = focus && latest.current.byId.get(focus.id);
     if (!el || !s) return;
-    touched.current = true;
     setGliding(true);
+    // 이미 보이는 칸이면 지도를 흔들지 않는다
+    const now = (!touched.current && fitted(0.55)) || latest.current.view;
+    const [left, top] = [now.x + s.x * now.k, now.y + s.y * now.k];
+    if (
+      left >= 0 &&
+      top >= 0 &&
+      left + NODE_W * now.k <= el.clientWidth &&
+      top + NODE_H * now.k <= el.clientHeight - FOOT
+    ) {
+      setView(now);
+      return;
+    }
+    touched.current = true;
     setView((v) => {
       const k = Math.max(v.k, 0.8);
       return {
@@ -163,11 +176,11 @@ export default function SystemMap({
         y: el.clientHeight / 2 - (s.y + NODE_H / 2) * k,
       };
     });
-  }, [focus]);
+  }, [focus, fitted]);
 
   // ---------- 끌기 · 두 손가락 확대 ----------
   const points = useRef(new Map<number, { x: number; y: number }>());
-  const start = useRef<{ x: number; y: number; view: View; node: GameSystem | null } | null>(null);
+  const start = useRef<{ x: number; y: number; view: Camera; node: GameSystem | null } | null>(null);
   const moved = useRef(false);
 
   const at = (e: PointerEvent) => {
@@ -267,7 +280,7 @@ export default function SystemMap({
             visibility: ready ? 'visible' : 'hidden',
           }}
         >
-          {zones.map((z) => (
+          {zoned && zones.map((z) => (
             <section
               key={z.id}
               className={styles.zone}
@@ -316,33 +329,28 @@ export default function SystemMap({
                 type="button"
                 data-node={s.id}
                 aria-pressed={selected === s.id}
-                className={`${styles.node} ${styles[`st_${s.status}`]} ${
+                className={`${styles.node} ${
                   lit && !lit.has(s.id) ? styles.dim : ''
                 }`}
                 style={{ left: s.x, top: s.y, width: NODE_W, height: NODE_H }}
               >
                 <strong>{s.name}</strong>
                 <span className={styles.nodeMeta}>
-                  <span>{statusLabel(s.status)}</span>
-                  <span>
-                    세부 {done}/{s.parts.length}
-                  </span>
+                  <i className={`${styles.dot} ${styles[`st_${s.status}`]}`} aria-hidden="true" />
+                  {statusLabel(s.status)}
+                  {count > 0 && <em>안건 {count}</em>}
                 </span>
-                {s.parts.length > 0 && (
+                {done > 0 && (
                   <i className={styles.gauge} aria-hidden="true">
                     <i style={{ width: `${(done / s.parts.length) * 100}%` }} />
                   </i>
                 )}
-                {count > 0 && <em className={styles.flag}>안건 {count}</em>}
               </button>
             );
           })}
         </div>
       </div>
 
-      <p className={styles.legend}>
-        <i aria-hidden="true" /> 게임의 핵심 순환
-      </p>
       <div className={styles.zoom}>
         <button type="button" onClick={() => zoomCenter(1.25)} aria-label="확대">
           +
@@ -357,7 +365,7 @@ export default function SystemMap({
             fit();
           }}
         >
-          전체
+          맞춤
         </button>
       </div>
     </div>
