@@ -28,6 +28,7 @@
 | `components/hdsms/SystemDetail.tsx` · `NoteItem.tsx` | 시스템 하나의 내용, 의견과 안건 |
 | `components/hdsms/SendPanel.tsx` · `lib/hdsms/transfer.ts` | 앱에서 복사하고 홈페이지에 붙여 넣기 |
 | `components/hdsms/UpdatePanel.tsx` · `lib/hdsms/tidy.ts` | <업데이트>: Claude 의 정리와 되돌리기 (앱 전용) |
+| `components/hdsms/Ledger.tsx` · `lib/hdsms/ledger.ts` | 지옥 장부: 악마, 형벌 조합, 죄인 찾아보기 (앱 전용) |
 | `lib/hdsms/model.ts` · `store.ts` | 자료 모양, 화면이 아는 저장소의 모양 |
 | `lib/hdsms/supabaseStore.ts` | 홈페이지의 읽기와 올리기 |
 | `data/hdsms.json` | 구역(이름, 소개, 그림)과 앱의 첫 지도 |

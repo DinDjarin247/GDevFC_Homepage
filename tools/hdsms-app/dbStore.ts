@@ -1,4 +1,12 @@
 import { SEED_NOTES, SEED_SYSTEMS, type BoardData, type GameSystem, type Note } from '@/lib/hdsms/model';
+import {
+  KINDS,
+  type LedgerData,
+  type LedgerItems,
+  type LedgerKind,
+  type LedgerPatch,
+  type LedgerStore,
+} from '@/lib/hdsms/ledger';
 import type { Store } from '@/lib/hdsms/store';
 import { tidyPlan, tidyPrompt, type TidyLog } from '@/lib/hdsms/tidy';
 import type { Db, Sample } from './claude';
@@ -6,6 +14,7 @@ import type { Db, Sample } from './claude';
 /**
  * 아티팩트의 저장소(db)를 쓰는 Store. 지도의 원본이고, 주인만 쓴다.
  * systems/<id>, notes/<id> 에 한 건씩, log/last 에 마지막 <업데이트> 의 기록을 둔다.
+ * 지옥 장부의 처음 글은 ledger/<묶음>, 사람이 고친 칸은 ledger_<종류>/<번호> 에 둔다.
  */
 type SystemDoc = Omit<GameSystem, 'id' | 'updated_name'> & { updated_by: string };
 type NoteDoc = Omit<Note, 'id' | 'author_name'> & { author_id: string };
@@ -73,8 +82,46 @@ export function createDbStore(db: Db, sample: Sample | null): Store {
   const dropNote = (id: string) => write(`notes/${id}`, () => db.doc(`notes/${id}`).delete());
   const putLog = (log: TidyLog) => write('log/last', () => db.doc('log/last').set(log));
 
+  type Index = Pick<LedgerData, 'principles' | 'sins'> & { parts: string[] };
+  type Part = { kind: LedgerKind; items: LedgerItems[LedgerKind][] };
+  const editPath = (kind: LedgerKind) => `ledger_${kind}`;
+  const ledger: LedgerStore = {
+    async load() {
+      const index = await inTime(db.doc('ledger/index').get());
+      if (!index.exists) return null;
+      const { parts, principles, sins } = index.data() as unknown as Index;
+      const [docs, edits] = await inTime(
+        Promise.all([
+          Promise.all(parts.map((p) => db.doc(`ledger/${p}`).get())),
+          Promise.all(KINDS.map(({ id }) => db.collection(editPath(id)).limit(1000).get())),
+        ])
+      );
+      if (docs.some((d) => !d.exists)) throw new Error('장부의 일부가 없습니다');
+      const read = docs.map((d) => d.data() as unknown as Part);
+      const all = <K extends LedgerKind>(kind: K) =>
+        read.filter((p) => p.kind === kind).flatMap((p) => p.items) as LedgerItems[K][];
+      const patches = (i: number) =>
+        Object.fromEntries(edits[i].docs.map((d) => [Number(d.id.slice(1)), d.data() as LedgerPatch]));
+      return {
+        demons: all('demons'),
+        combos: all('combos'),
+        sinners: all('sinners'),
+        principles,
+        sins,
+        edits: { demons: patches(0), combos: patches(1), sinners: patches(2) },
+      };
+    },
+    save(kind, n, patch) {
+      const path = `${editPath(kind)}/n${n}`;
+      return write(path, () =>
+        Object.keys(patch).length ? db.doc(path).set(patch) : db.doc(path).delete()
+      );
+    },
+  };
+
   return {
     load,
+    ledger,
     watch(onChange) {
       const lost = (e: { code: string }) => console.error('저장소 연결이 끊겼습니다', e.code);
       const stops = [systems().onSnapshot(onChange, lost), notes().onSnapshot(onChange, lost)];

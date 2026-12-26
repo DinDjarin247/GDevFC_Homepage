@@ -1,3 +1,4 @@
+import type { LedgerStore } from './ledger';
 import type { BoardData, GameSystem, NoteKind } from './model';
 import type { TidyLog } from './tidy';
 
@@ -23,6 +24,8 @@ export type Store = {
     run: (signal: AbortSignal) => Promise<void>;
     undo: (log: TidyLog) => Promise<void>;
   };
+  /** 지옥 장부: 악마, 형벌 조합, 죄인. 앱에만 있다 */
+  ledger?: LedgerStore;
   /** 앱에서 보낸 지도로 통째로 바꾼다. 홈페이지의 관리자에게만 있다 */
   receive?: (board: BoardData) => Promise<void>;
 };

@@ -7,14 +7,16 @@ import styles from './Hdsms.module.css';
 type Props = {
   systems: GameSystem[];
   notes: Note[];
-  onOpen: (zone: string) => void;
+  /** 지옥 장부가 있는 곳(앱)에서만 켠다 */
+  ledger?: boolean;
+  onOpen: (view: string) => void;
 };
 
 const LOOP = ZONES.filter((z) => z.image);
 const REST = ZONES.filter((z) => !z.image);
 
 /** 첫 화면 — 게임을 큰 묶음으로만 보여 준다. 순환하는 구역은 시계 방향으로 돈다 */
-export default function ZoneHome({ systems, notes, onOpen }: Props) {
+export default function ZoneHome({ systems, notes, ledger, onOpen }: Props) {
   const facts = (z: Zone) => {
     const own = systems.filter((s) => s.zone === z.id);
     const ids = new Set(own.map((s) => s.id));
@@ -68,6 +70,14 @@ export default function ZoneHome({ systems, notes, onOpen }: Props) {
           <span className={styles.restFacts}>{facts(z)}</span>
         </button>
       ))}
+      {ledger && (
+        <button type="button" className={styles.restCard} onClick={() => onOpen('ledger')}>
+          <span>
+            <strong>지옥 장부</strong>
+            <span>악마와 형벌 조합과 죄인을 찾아보는 곳</span>
+          </span>
+        </button>
+      )}
     </div>
   );
 }

@@ -58,7 +58,7 @@ export const ZONES = seed.zones as Zone[];
 export const zoneName = (id: string) => ZONES.find((z) => z.id === id)?.name ?? id;
 
 /** 보고 있는 화면: 첫 화면, 구역 하나, 전체 연결도 */
-export type View = 'home' | 'all' | (string & {});
+export type View = 'home' | 'all' | 'ledger' | (string & {});
 export const SEED_SYSTEMS = seed.systems as GameSystem[];
 export const SEED_NOTES = seed.notes as Pick<Note, 'system_id' | 'kind' | 'body'>[];
 
