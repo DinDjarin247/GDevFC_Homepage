@@ -353,7 +353,7 @@
       "thumbnail": null,
       "play": {
         "type": "download",
-        "file": "/wgg-builds/downloads/DawnTypewriter.zip",
+        "file": "https://github.com/DinDjarin247/GDevFC_Homepage/raw/b12eec68c8a5a2c11aea0f0d6a6569ae09cdd8ef/public/wgg-builds/downloads/DawnTypewriter.zip",
         "size": "43MB",
         "run": "압축을 폴더째 풀고 DawnTypewriter.exe 를 실행합니다."
       }
@@ -400,7 +400,7 @@
       "thumbnail": null,
       "play": {
         "type": "download",
-        "file": "/wgg-builds/downloads/LOCK-JAW.zip",
+        "file": "https://github.com/DinDjarin247/GDevFC_Homepage/raw/b12eec68c8a5a2c11aea0f0d6a6569ae09cdd8ef/public/wgg-builds/downloads/LOCK-JAW.zip",
         "size": "62MB",
         "run": "압축을 폴더째 풀고 Chameleon.exe 를 실행합니다."
       }
@@ -443,7 +443,7 @@
       "thumbnail": null,
       "play": {
         "type": "download",
-        "file": "/wgg-builds/downloads/Meejung_v1.0.7_Windows.zip",
+        "file": "https://github.com/DinDjarin247/GDevFC_Homepage/raw/b12eec68c8a5a2c11aea0f0d6a6569ae09cdd8ef/public/wgg-builds/downloads/Meejung_v1.0.7_Windows.zip",
         "size": "40MB",
         "run": "압축을 폴더째 풀고 Meejung_Beta.exe 를 실행합니다 (Meejung_Beta.pck 가 같은 폴더에 있어야 합니다)."
       }

@@ -219,7 +219,7 @@ git clone https://github.com/mankidev/codixel ~/.claude/skills/codixel
 
 ## 7. 남아 있는 자잘한 것
 
-- `public/wgg-builds/downloads/` 의 zip 3개(약 150MB)가 저장소에 직접 들어 있다. 빌드가 더 쌓이면 Releases 로 옮기는 게 좋다
+- PC 다운로드 게임 zip 3개(약 150MB)는 Vercel 배포 용량 때문에 `public/` 에서 뺐다. `data/weekly-gg.json` 의 `file` 이 저장소의 옛 커밋 주소를 가리키므로, 저장소를 비공개로 바꾸거나 기록을 다시 쓰면 안 된다. 새 zip 은 GitHub Releases 로
 - castee 설명은 빌드 안 문구로 쓴 것 — 제작자(이현승) 확인 필요. 숫자 키패드가 없는 노트북에선 플레이가 안 될 수 있다
 - Meejung 은 Windows 빌드만 올렸다 (macOS · 소스 제외)
 - 이전 PC 의 `C:\wgg-build` (Unity 빌드 임시 폴더, 수 GB) 는 지워도 된다

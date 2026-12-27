@@ -482,7 +482,7 @@ DOM 으로 얹습니다. 물리 · 코스는 `lib/run/`, 화면은 `components/r
 | `play.type` | 쓰는 경우 | 필요한 값 |
 |---|---|---|
 | `web` | HTML5 · Unity WebGL — 페이지 안 iframe 에서 실행 | `src`, `aspect`("16 / 9"), `mobile`, (`scroll`) |
-| `download` | Windows exe 등 — zip 을 `public/wgg-builds/downloads/` 에 두고 버튼으로 받는다 | `file`, `size`, `run` |
+| `download` | Windows exe 등 — zip 은 GitHub Releases 에 올리고 버튼으로 받는다 (`public/` 에 넣지 않는다) | `file`, `size`, `run` |
 | `soon` | 빌드를 아직 못 받은 게임 | `note` |
 
 - **Unity WebGL** 은 압축을 끈(Compression Format: Disabled) 빌드를 쓴다. `.gz`/`.br` 빌드는 서버가 `Content-Encoding` 헤더를 맞춰 줘야 실행되는데, 압축을 풀어 올리면 그 문제가 없다(전송 압축은 호스팅이 한다). `index.html` 은 기존 `castee/index.html` 을 복사해 파일 이름만 바꾸면 로딩 진행률이 바깥 페이지의 로딩바로 전달된다.
@@ -491,6 +491,7 @@ DOM 으로 얹습니다. 물리 · 코스는 `lib/run/`, 화면은 `components/r
 - ▶ PLAY 를 누르기 전에는 빌드를 받지 않는다.
 - iframe 은 게임과 홈페이지가 서로 방해하지 않게 하는 용도다. 세이브(localStorage · IndexedDB) 때문에 같은 출처로 열어두므로 보안 경계는 아니다 — **운영진이 확인한 빌드만 올린다.**
 - 파일 하나가 100MB 를 넘으면 GitHub 가 받지 않는다. 큰 빌드는 외부 저장소(예: GitHub Releases)에 두고 `file` 에 그 주소를 적는다.
+- **`public/` 에 넣은 파일은 배포할 때마다 한 벌씩 Vercel 배포 저장 공간(무료 10GB)에 쌓인다.** 그래서 다운로드용 zip 은 크기와 상관없이 저장소 밖에 둔다. 기존 zip 3개는 저장소 기록에 남은 파일을 커밋 주소로 받는다 — 저장소를 비공개로 바꾸거나 기록을 다시 쓰면 받기가 끊긴다.
 
 ### 게임 제출
 
