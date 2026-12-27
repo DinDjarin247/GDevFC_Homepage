@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import santa from '@/data/killing-santa.json';
+import result from '@/data/killing-santa-result.json';
 import {
   checkClaim,
   fetchBoard,
@@ -24,6 +25,7 @@ import {
 import { startSantaTracking } from '@/lib/santaTrack';
 import SantaCard, { detectGpu, type Gpu } from './SantaCard';
 import SantaCountdown from './SantaCountdown';
+import SantaFinal from './SantaFinal';
 import styles from '@/app/killing-santa/killing-santa.module.css';
 
 const { labels, status: statusLabels, claim: claimText, check: checkText, messages, event: ev } = santa;
@@ -83,6 +85,7 @@ export default function SantaArcade() {
   const [gpu, setGpu] = useState<Gpu>('unknown');
 
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<SantaBoard | null>(null);
   const ghostRef = useRef<SantaGhost | null>(null);
 
@@ -198,6 +201,12 @@ export default function SantaArcade() {
     if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) setFill(true);
   }, []);
 
+  /** 결과 머리의 '계속 플레이하기' — 게임 자리로 내려가 바로 시작한다 */
+  const playFromTop = useCallback(() => {
+    stageRef.current?.scrollIntoView({ block: 'center' });
+    if (phase === 'idle') start();
+  }, [phase, start]);
+
   const copy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(formatCode(code));
@@ -223,57 +232,63 @@ export default function SantaArcade() {
 
   return (
     <div className={styles.wrap}>
-      <header className={styles.hero}>
-        <div className={styles.heroText}>
-          <p className={styles.kicker}>
-            <span aria-hidden="true">★</span> G DEV. F.C. CHRISTMAS EVENT
-          </p>
-          <h2 className={styles.title}>{santa.title}</h2>
-          <p className={styles.lead}>{santa.lead}</p>
-          <div className={styles.prizeTicket}>
-            <span className={styles.prizeLabel}>♛ {ev.prize.label}</span>
-            <strong className={styles.prizeName}>{ev.prize.name}</strong>
-            <strong className={styles.prizeAmount}>{ev.prize.amount}</strong>
-            <span className={styles.prizeNote}>{ev.prize.note}</span>
-          </div>
-          <SantaCountdown endsAt={endsAt} variant="big" />
-        </div>
-        <div className={styles.champion} aria-live="polite">
-          <span className={styles.championLabel}>{labels.nowFirst}</span>
-          {rows[0] ? (
-            <>
-              <strong className={styles.championName}>{rows[0].name}</strong>
-              <span className={styles.championScore}>{num(rows[0].score)}</span>
-              <StatusTag status={rows[0].status} />
-            </>
-          ) : (
-            <strong className={styles.championEmpty}>{boardState === 'loading' ? '...' : '— — —'}</strong>
-          )}
-        </div>
-      </header>
-
-      <section className={styles.about} aria-label={ev.about.title}>
-        <h3 className={styles.aboutTitle}>{ev.about.title}</h3>
-        <dl className={styles.aboutList}>
-          {ev.about.items.map((item) => (
-            <div key={item.k}>
-              <dt>{item.k}</dt>
-              <dd>{item.v}</dd>
+      {result.ready ? (
+        <SantaFinal onPlay={playFromTop} />
+      ) : (
+        <>
+          <header className={styles.hero}>
+            <div className={styles.heroText}>
+              <p className={styles.kicker}>
+                <span aria-hidden="true">★</span> G DEV. F.C. CHRISTMAS EVENT
+              </p>
+              <h2 className={styles.title}>{santa.title}</h2>
+              <p className={styles.lead}>{santa.lead}</p>
+              <div className={styles.prizeTicket}>
+                <span className={styles.prizeLabel}>♛ {ev.prize.label}</span>
+                <strong className={styles.prizeName}>{ev.prize.name}</strong>
+                <strong className={styles.prizeAmount}>{ev.prize.amount}</strong>
+                <span className={styles.prizeNote}>{ev.prize.note}</span>
+              </div>
+              <SantaCountdown endsAt={endsAt} variant="big" />
             </div>
-          ))}
-        </dl>
-        <p className={styles.contact}>
-          {ev.contact.lead} <a href={`mailto:${ev.contact.email}`}>{ev.contact.email}</a>
-        </p>
-      </section>
+            <div className={styles.champion} aria-live="polite">
+              <span className={styles.championLabel}>{labels.nowFirst}</span>
+              {rows[0] ? (
+                <>
+                  <strong className={styles.championName}>{rows[0].name}</strong>
+                  <span className={styles.championScore}>{num(rows[0].score)}</span>
+                  <StatusTag status={rows[0].status} />
+                </>
+              ) : (
+                <strong className={styles.championEmpty}>{boardState === 'loading' ? '...' : '— — —'}</strong>
+              )}
+            </div>
+          </header>
 
-      {closed && <p className={styles.closed}>{labels.closed}</p>}
+          <section className={styles.about} aria-label={ev.about.title}>
+            <h3 className={styles.aboutTitle}>{ev.about.title}</h3>
+            <dl className={styles.aboutList}>
+              {ev.about.items.map((item) => (
+                <div key={item.k}>
+                  <dt>{item.k}</dt>
+                  <dd>{item.v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className={styles.contact}>
+              {ev.contact.lead} <a href={`mailto:${ev.contact.email}`}>{ev.contact.email}</a>
+            </p>
+          </section>
+
+          {closed && <p className={styles.closed}>{labels.closed}</p>}
+        </>
+      )}
 
       <div className={styles.columns}>
         <section className={styles.gameCol}>
           {slowGpu && <SantaCard gpu={gpu} finished={!!flash} />}
 
-          <div className={`${styles.stage} ${fill ? styles.stageFill : ''}`}>
+          <div ref={stageRef} className={`${styles.stage} ${fill ? styles.stageFill : ''}`}>
             {phase === 'idle' ? (
               <div className={styles.cover}>
                 <span className={styles.coverTitle}>KILLING SANTA</span>
@@ -281,7 +296,7 @@ export default function SantaArcade() {
                   <span aria-hidden="true">▶</span> {labels.play}
                 </button>
                 <span className={styles.coverNote}>
-                  {santa.game.size} · {santa.noSignup}
+                  {santa.game.size} · {result.ready ? result.coverNote : santa.noSignup}
                 </span>
               </div>
             ) : (
@@ -379,7 +394,7 @@ export default function SantaArcade() {
             </span>
           </div>
           <div className={styles.boardEvent}>
-            <SantaCountdown endsAt={endsAt} variant="compact" />
+            {result.ready ? <span>{result.boardClosed}</span> : <SantaCountdown endsAt={endsAt} variant="compact" />}
             <span className={styles.boardPrize}>
               ♛ 1위 · {ev.prize.name} {ev.prize.amount}
             </span>

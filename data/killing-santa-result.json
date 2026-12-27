@@ -1,0 +1,22 @@
+{
+  "ready": false,
+  "kicker": "G DEV. F.C. CHRISTMAS EVENT · FINAL RESULT",
+  "title": "KILLING SANTA 최종 결과",
+  "lead": "랭킹전이 끝났습니다. 함께 달려 준 모든 산타에게 고마워요!",
+  "open": "게임은 계속 열려 있어요. 언제든 다시 도전해 보세요. 순위는 마감 기록으로 고정돼서 새 점수는 랭킹에 올라가지 않습니다.",
+  "playCta": "계속 플레이하기",
+  "championLabel": "최종 우승",
+  "podiumTitle": "최종 TOP 3",
+  "registered": "기록 등록",
+  "boardClosed": "마감 순위",
+  "coverNote": "랭킹전 마감 · 플레이는 계속",
+  "notice": "최종 우승자는 게임 아래 '내 인증 코드'를 캡처해 메일로 보내 주세요. 확인한 뒤 모바일 쿠폰을 보내 드려요.",
+  "facts": [
+    { "k": "랭킹 참가", "v": "__명" }
+  ],
+  "top": [
+    { "name": "테스트산타일", "score": 123456, "stages": 9, "cleared": true, "at": "12월 26일 21:10" },
+    { "name": "테스트이", "score": 65432, "stages": 5, "cleared": false, "at": "12월 25일 21:10" },
+    { "name": "테스트삼", "score": 5432, "stages": 2, "cleared": false, "at": "12월 24일 21:10" }
+  ]
+}
