@@ -464,8 +464,16 @@ export default function SantaArcade() {
           )}
 
           <p className={styles.legend}>
-            <StatusTag status="verified" /> 운영진이 리플레이를 다시 돌려 점수가 맞는 것을 확인한 기록 ·{' '}
-            <StatusTag status="pending" /> 아직 확인 전 · 상품은 <b>검증 완료</b> 기록 기준
+            {result.ready ? (
+              <>
+                <StatusTag status="verified" /> {result.legend}
+              </>
+            ) : (
+              <>
+                <StatusTag status="verified" /> 운영진이 리플레이를 다시 돌려 점수가 맞는 것을 확인한 기록 ·{' '}
+                <StatusTag status="pending" /> 아직 확인 전 · 상품은 <b>검증 완료</b> 기록 기준
+              </>
+            )}
           </p>
         </aside>
       </div>

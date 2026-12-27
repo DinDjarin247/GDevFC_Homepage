@@ -2,10 +2,11 @@ import Frame from '@/components/Frame';
 import ScreenHeader from '@/components/ScreenHeader';
 import SantaArcade from '@/components/santa/SantaArcade';
 import santa from '@/data/killing-santa.json';
+import result from '@/data/killing-santa-result.json';
 
 export const metadata = {
-  title: `${santa.title} — G DEV. F.C.`,
-  description: `${santa.lead} ${santa.prize}`,
+  title: `${result.ready ? result.title : santa.title} — G DEV. F.C.`,
+  description: result.ready ? `${result.lead} 게임은 계속 열려 있어요.` : `${santa.lead} ${santa.prize}`,
 };
 
 /**

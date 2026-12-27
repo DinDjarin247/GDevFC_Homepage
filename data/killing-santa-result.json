@@ -1,5 +1,5 @@
 {
-  "ready": false,
+  "ready": true,
   "kicker": "G DEV. F.C. CHRISTMAS EVENT · FINAL RESULT",
   "title": "KILLING SANTA 최종 결과",
   "lead": "랭킹전이 끝났습니다. 함께 달려 준 모든 산타에게 고마워요!",
@@ -10,13 +10,39 @@
   "registered": "기록 등록",
   "boardClosed": "마감 순위",
   "coverNote": "랭킹전 마감 · 플레이는 계속",
-  "notice": "최종 우승자는 게임 아래 '내 인증 코드'를 캡처해 메일로 보내 주세요. 확인한 뒤 모바일 쿠폰을 보내 드려요.",
+  "notice": "산타살려 님, 우승을 축하합니다! 상품을 받으려면 이메일로 연락해 주세요. 이 페이지의 '내 인증 코드'를 캡처해 함께 보내 주시면 확인한 뒤 모바일 쿠폰을 보내 드려요.",
   "facts": [
-    { "k": "랭킹 참가", "v": "__명" }
+    {
+      "k": "랭킹 참가",
+      "v": "22명"
+    },
+    {
+      "k": "9개 나라 완주",
+      "v": "2명"
+    }
   ],
   "top": [
-    { "name": "테스트산타일", "score": 123456, "stages": 9, "cleared": true, "at": "12월 26일 21:10" },
-    { "name": "테스트이", "score": 65432, "stages": 5, "cleared": false, "at": "12월 25일 21:10" },
-    { "name": "테스트삼", "score": 5432, "stages": 2, "cleared": false, "at": "12월 24일 21:10" }
-  ]
+    {
+      "name": "산타살려",
+      "score": 559765,
+      "stages": 8,
+      "cleared": false,
+      "at": "12월 26일 01:54"
+    },
+    {
+      "name": "우끼",
+      "score": 422227,
+      "stages": 9,
+      "cleared": true,
+      "at": "12월 23일 17:31"
+    },
+    {
+      "name": "길동현",
+      "score": 413016,
+      "stages": 9,
+      "cleared": true,
+      "at": "12월 23일 16:47"
+    }
+  ],
+  "legend": "운영진이 리플레이를 확인하고 인정한 기록"
 }

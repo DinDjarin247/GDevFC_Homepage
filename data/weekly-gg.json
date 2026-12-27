@@ -59,14 +59,14 @@
       "stage": "beta",
       "engine": "Three.js",
       "genre": "3D 썰매 슈팅",
-      "tagline": "크리스마스 이벤트 랭킹전. 썰매로 9개 나라의 대공망을 한 번에 돌파하고 점수를 겨룬다. 1등에게 상품.",
+      "tagline": "썰매로 9개 나라의 대공망을 한 번에 돌파하는 크리스마스 슈팅. 랭킹전은 끝났고 게임은 계속 열려 있다.",
       "description": "",
       "controls": [],
       "thumbnail": null,
       "play": {
         "type": "page",
         "href": "/killing-santa",
-        "label": "이벤트 · 12/26 마감"
+        "label": "최종 결과 · 계속 플레이"
       }
     },
     {

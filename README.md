@@ -533,6 +533,9 @@ npm run santa -- claim ABCD-EFGH-JKMN               # 수상자의 코드 확인
 
 검증된 1등의 비행 경로는 `santa_ghost` 에 들어가 게임 안에서 유령 썰매로 보인다 (`verify` 가 갱신).
 
+**이벤트가 끝난 뒤** — `data/killing-santa-result.json` 의 `ready` 가 `true` 면 머리에 최종 우승자와 TOP 3(같은 파일의 `top`)가 나온다.
+게임은 계속 할 수 있고, 마감 시각(`santa_settings.closes_at`)이 지나 새 점수는 올라가지 않는다. 다음 이벤트 때 `false` 로 바꾼다.
+
 **게임을 새 빌드로 바꿀 때** — 버전 문자열이 바뀌면 옛 리플레이는 새 빌드에서 검증되지 않는다. `0007` 의
 `'killing-santa/14'`, `scripts/santa.mjs` 의 `GAME_VERSION`, `data/killing-santa.json` 의 `game.version` 을 같이 바꾸고,
 이전 기록은 지우거나 이전 `index.html` 을 보관한다.
